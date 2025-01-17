@@ -1,8 +1,10 @@
 package com.example.mytimer;
 
 import android.annotation.SuppressLint;
+import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.os.Handler;
 import android.provider.ContactsContract;
 import android.view.MotionEvent;
 import android.view.View;
@@ -13,12 +15,13 @@ import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-
+import android.view.WindowManager;
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.fragment.app.Fragment;
 
 public class MainActivity extends AppCompatActivity {
     private View screen;
@@ -62,13 +65,16 @@ public class MainActivity extends AppCompatActivity {
                 if(running[0] && !button.isPressed()) {
                     running[0] = false;
                     stopWatch.stop();
+                    getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                     bigTime(button, 80, 70, 300);
                     slideAllIn();
+                    disableButton(button, 300);
                 }
                 return false;
             }
         });
         button.setOnTouchListener(new View.OnTouchListener() {
+            @SuppressLint("SetTextI18n")
             @Override
             public boolean onTouch(View v, MotionEvent event) {
 
@@ -95,23 +101,12 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onUpdateWatch(float seconds) {
                 String text;
-                int minutes;
-                if(seconds > 60) {
-                    minutes = (int) (seconds/60);
-                    seconds -= minutes*60;
-                    text = Integer.toString(minutes) + ':';
-                    if(seconds < 10) {
-                        text += '0';
-                    }
-                    text += String.format("%.2f", seconds);
-
-                } else {
-                    text = String.format("%.2f", seconds);
-                }
+                text = fixTime(seconds);
                 button.setText(text);
                 currentT = text;
             }
         });
+
 
         button.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -119,19 +114,19 @@ public class MainActivity extends AppCompatActivity {
                 running[0] = !running[0];
                 if(running[0]) {
                     stopWatch.start();
+                    getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                     bigTime(button, 70, 80, 300);
                     slideAllUp();
                 } else {
                     stopWatch.stop();
+                    getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                     bigTime(button, 80, 70, 300);
                     slideAllIn();
+                    disableButton(button, 300);
                 }
 
             }
         });
-
-
-
     }
 
     private void bigTime(Button button, float startSize, float endSize, int duration) {
@@ -171,5 +166,39 @@ public class MainActivity extends AppCompatActivity {
         slideUp(settings, 300, -2);
         slideUp(timerB, 300, -2);
         slideUp(times, 300, -2);
+    }
+
+    @SuppressLint("DefaultLocale")
+    private String fixTime(float seconds) {
+        String text;
+        int minutes;
+
+        if(seconds > 60) {
+            minutes = (int) (seconds/60);
+            seconds -= minutes*60;
+            text = Integer.toString(minutes) + ':';
+            if(seconds < 10) {
+                text += '0';
+            }
+            text += String.format("%.2f", seconds);
+
+        } else {
+            text = String.format("%.2f", seconds);
+        }
+
+        return text;
+    }
+    private void disableButton(Button button, int duration) {
+        button.setEnabled(false);
+        button.setClickable(false);
+        new Handler().postDelayed(() -> {
+            button.setEnabled(true);
+            button.setClickable(true);
+        }, duration);
+    }
+    private void replaceFragment(Fragment fragment) {
+        getSupportFragmentManager().beginTransaction()
+                .replace(R.id.fragment_container, fragment)
+                .commit();
     }
 }
