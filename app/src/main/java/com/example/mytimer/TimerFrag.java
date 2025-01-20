@@ -1,6 +1,7 @@
 package com.example.mytimer;
 
 import android.annotation.SuppressLint;
+import android.app.AlertDialog;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
@@ -10,7 +11,9 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.animation.ObjectAnimator;
+import android.widget.EditText;
 import android.widget.ImageButton;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.view.WindowManager;
 import android.widget.Toast;
@@ -47,6 +50,7 @@ public class TimerFrag extends Fragment {
         add = view.findViewById(R.id.add);
         scramble = view.findViewById(R.id.scramble);
         button.setText(currentT);
+
 
         screen.setOnTouchListener(new View.OnTouchListener() {
             @SuppressLint("ClickableViewAccessibility")
