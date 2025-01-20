@@ -37,7 +37,6 @@ public class TimerFrag extends Fragment {
     @SuppressLint({"MissingInflatedId", "ClickableViewAccessibility"})
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
         View view =  inflater.inflate(R.layout.timer_frag, container, false);
         navigation = requireActivity().findViewById(R.id.bottomNavigationView);
         screen = view.findViewById(R.id.screenTimes);
@@ -97,6 +96,13 @@ public class TimerFrag extends Fragment {
             }
         });
 
+        Scramble scrambler = new Scramble();
+        scrambler.setScrambleListener(new ScrambleListener() {
+            @Override
+            public void onGenScramble(String newScramble) {
+                scramble.setText(newScramble);
+            }
+        });
 
         button.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -107,6 +113,7 @@ public class TimerFrag extends Fragment {
                     requireActivity().getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                     bigTime(button, 80, 90, 300);
                     slideAllUp();
+                    scrambler.generate();
                 } else {
                     stopWatch.stop();
                     requireActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
