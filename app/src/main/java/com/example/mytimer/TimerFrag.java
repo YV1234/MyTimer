@@ -13,6 +13,7 @@ import android.animation.ObjectAnimator;
 import android.widget.ImageButton;
 import android.widget.TextView;
 import android.view.WindowManager;
+import android.widget.Toast;
 
 import androidx.fragment.app.Fragment;
 
@@ -125,8 +126,24 @@ public class TimerFrag extends Fragment {
             }
         });
 
+        next.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                scrambler.generate();
+            }
+        });
+
+        add.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+
+            }
+        });
+
         return view;
     }
+
+
 
     private void bigTime(Button button, float startSize, float endSize, int duration) {
         ObjectAnimator animator = ObjectAnimator.ofFloat(button,
