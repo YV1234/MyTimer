@@ -273,7 +273,7 @@ public class TimerFrag extends Fragment {
         String text;
         int minutes;
 
-        if(seconds > 60) {
+        if(seconds >= 60) {
             minutes = (int) (seconds/60);
             seconds -= minutes*60;
             text = Integer.toString(minutes) + ':';
