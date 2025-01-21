@@ -9,9 +9,9 @@ public class Scramble {
         Thread generator = new Thread(()-> {
             int amtMoves = 1;
             String move;
-            String lastMove = "";
+            String lastMove;
             Random random = new Random();
-            String scramble = "";
+            String scramble;
             String[] moves = {"R", "F", "U"};
             String[] modifiers = {"", "'", "2"};
             move = moves[random.nextInt(moves.length)] + modifiers[random.nextInt(modifiers.length)];

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/AddTimeLay"
+    android:layout_width="294dp"
+    android:layout_height="165dp"
+    android:background="@drawable/bg_add_time"
+    android:focusable="true"
+    android:visibility="visible"
+    app:layout_constraintBottom_toBottomOf="parent"
+    app:layout_constraintEnd_toEndOf="parent"
+    app:layout_constraintHorizontal_bias="0.495"
+    app:layout_constraintStart_toStartOf="parent"
+    app:layout_constraintTop_toTopOf="parent"
+    app:layout_constraintVertical_bias="0.311"
+    tools:ignore="HardcodedText,MissingConstraints">
+
+    <!-- TextView for the Add Time Label -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentTop="true"
+        android:layout_marginTop="20dp"
+        android:gravity="center"
+        android:text="Add Time"
+        android:textColor="@color/black"
+        android:textSize="20sp"
+        android:textStyle="bold" />
+
+    <!-- EditText for user input -->
+    <EditText
+        android:id="@+id/bar_time"
+        android:layout_width="249dp"
+        android:layout_height="wrap_content"
+        android:layout_centerInParent="true"
+        android:background="@drawable/type_bar"
+        android:cursorVisible="true"
+        android:focusableInTouchMode="true"
+        android:gravity="center"
+        android:inputType="numberDecimal"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        tools:ignore="SpeakableTextPresentCheck,TouchTargetSizeCheck" />
+
+    <!-- Button for +2 -->
+    <Button
+        android:layout_width="85dp"
+        android:layout_height="42dp"
+        android:layout_alignParentStart="true"
+        android:layout_alignParentEnd="true"
+        android:layout_alignParentBottom="true"
+        android:layout_marginStart="10dp"
+        android:layout_marginEnd="200dp"
+        android:layout_marginBottom="11dp"
+        android:backgroundTint="@color/black"
+        android:text="+2"
+        android:textAllCaps="false"
+        tools:ignore="SpeakableTextPresentCheck,TouchTargetSizeCheck" />
+
+    <!-- Button for DNF -->
+    <Button
+        android:layout_width="85dp"
+        android:layout_height="42dp"
+        android:layout_alignParentEnd="true"
+        android:layout_alignParentBottom="true"
+        android:layout_marginStart="200dp"
+        android:layout_marginEnd="10dp"
+        android:layout_marginBottom="11dp"
+        android:backgroundTint="@color/black"
+        android:text="DNF"
+        android:textAllCaps="true"
+        tools:ignore="SpeakableTextPresentCheck,TouchTargetSizeCheck" />
+
+    <!-- Button with an icon (Check) -->
+    <Button
+        android:layout_width="85dp"
+        android:layout_height="42dp"
+        android:layout_alignParentEnd="true"
+        android:layout_alignParentBottom="true"
+        android:layout_marginEnd="105dp"
+        android:layout_marginBottom="11dp"
+        android:backgroundTint="@color/black"
+        android:gravity="center"
+        android:textAllCaps="true"
+        app:icon="@drawable/baseline_check_24"
+        app:iconGravity="top"
+        tools:ignore="SpeakableTextPresentCheck,TouchTargetSizeCheck" />
+
+</RelativeLayout>

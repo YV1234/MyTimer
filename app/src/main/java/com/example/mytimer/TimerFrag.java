@@ -1,7 +1,7 @@
 package com.example.mytimer;
-
 import android.annotation.SuppressLint;
 import android.app.AlertDialog;
+import android.content.Context;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
@@ -13,17 +13,18 @@ import android.widget.Button;
 import android.animation.ObjectAnimator;
 import android.widget.EditText;
 import android.widget.ImageButton;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.view.WindowManager;
 import android.widget.Toast;
 
 import androidx.fragment.app.Fragment;
-
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+import java.util.Objects;
+
 
 public class TimerFrag extends Fragment {
     private View screen;
+    private AlertDialog.Builder builder;
     private BottomNavigationView navigation;
     private Button button;
     private ImageButton add;
@@ -48,6 +49,7 @@ public class TimerFrag extends Fragment {
         next = view.findViewById(R.id.next);
         last = view.findViewById(R.id.last);
         add = view.findViewById(R.id.add);
+        builder = new AlertDialog.Builder(requireActivity());
         scramble = view.findViewById(R.id.scramble);
         button.setText(currentT);
 
@@ -140,8 +142,31 @@ public class TimerFrag extends Fragment {
         add.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                LayoutInflater inflater = getLayoutInflater();
+                View dialogView = inflater.inflate(R.layout.add_time_popup, null);
+
+                AlertDialog.Builder builder = new AlertDialog.Builder(requireActivity());
+                builder.setView(dialogView);
+
+                AlertDialog dialog = builder.create();
+                dialog.show();
+                Objects.requireNonNull(dialog.getWindow()).setBackgroundDrawableResource(android.R.color.transparent);
+
+                float density = getResources().getDisplayMetrics().density;
+                int width = (int) (294 * density);  // Convert dp to px for width
+                int height = (int) (165 * density); // Convert dp to px for height
+
+                // Set the dialog size (in pixels)
+                dialog.getWindow().setLayout(width, height);
+                dialog.getWindow().getDecorView().clearFocus();
+
+                EditText typingBar = dialog.findViewById(R.id.bar_time);
+                typingBar.requestFocus();
+                dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
 
             }
+
+
         });
 
         return view;
