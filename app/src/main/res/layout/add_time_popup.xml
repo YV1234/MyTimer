@@ -16,7 +16,6 @@
     app:layout_constraintVertical_bias="0.311"
     tools:ignore="HardcodedText,MissingConstraints">
 
-    <!-- TextView for the Add Time Label -->
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -41,9 +40,8 @@
         android:inputType="numberDecimal"
         android:textSize="20sp"
         android:textStyle="bold"
-        tools:ignore="SpeakableTextPresentCheck,TouchTargetSizeCheck" />
+        tools:ignore="Autofill,LabelFor,SpeakableTextPresentCheck,TouchTargetSizeCheck" />
 
-    <!-- Button for +2 -->
     <Button
         android:layout_width="85dp"
         android:layout_height="42dp"
@@ -58,7 +56,6 @@
         android:textAllCaps="false"
         tools:ignore="SpeakableTextPresentCheck,TouchTargetSizeCheck" />
 
-    <!-- Button for DNF -->
     <Button
         android:layout_width="85dp"
         android:layout_height="42dp"
@@ -72,7 +69,6 @@
         android:textAllCaps="true"
         tools:ignore="SpeakableTextPresentCheck,TouchTargetSizeCheck" />
 
-    <!-- Button with an icon (Check) -->
     <Button
         android:layout_width="85dp"
         android:layout_height="42dp"
