@@ -4,10 +4,12 @@ import android.app.AlertDialog;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
+import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.inputmethod.EditorInfo;
 import android.widget.Button;
 import android.animation.ObjectAnimator;
 import android.widget.EditText;
@@ -161,6 +163,22 @@ public class TimerFrag extends Fragment {
                 typingBar.requestFocus();
                 dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
 
+                typingBar.setOnEditorActionListener(new TextView.OnEditorActionListener() {
+                    @Override
+                    public boolean onEditorAction(TextView v, int actionId, KeyEvent event) {
+                        if(actionId == EditorInfo.IME_ACTION_DONE) {
+                            String enteredRes = typingBar.getText().toString();
+                            String result = fixEnteredTime(enteredRes);
+                            if(!result.equals("DNF")) {
+                                button.setText(result);
+                                scrambler.generate();
+                                dialog.dismiss();
+                            }
+                            return true;
+                        }
+                        return false;
+                    }
+                });
             }
 
 
@@ -233,5 +251,38 @@ public class TimerFrag extends Fragment {
             button.setEnabled(true);
             button.setClickable(true);
         }, duration);
+    }
+
+    private String fixEnteredTime(String time) {
+        StringBuilder realTime = new StringBuilder();
+        boolean nonZero = false;
+        for(int i = 0; i < time.length(); i++) {
+            if(time.charAt(i) != '.') {
+                if(nonZero || time.charAt(i) != '0') {
+                    nonZero = true;
+                    realTime.append(time.charAt(i));
+                }
+            }
+        }
+        int len = realTime.length();
+        if(len == 1) {
+            realTime.insert(0, "0.0");
+        } else if (len == 2){
+            realTime.insert(0, "0.");
+        } else if (len == 3) {
+            realTime = new StringBuilder(realTime.charAt(0) + "." + realTime.substring(1, 3));
+        } else if (len == 4) {
+            realTime = new StringBuilder(realTime.substring(0, 2) + "." + realTime.substring(2, 4));
+        } else {
+            return "DNF";
+        }
+
+        float checkMinutes = Float.parseFloat(String.valueOf(realTime));
+
+        if(checkMinutes >= 60 && (len == 4 || len == 5)) {
+            String fixedTime = fixTime(checkMinutes);
+            return fixedTime;
+        }
+        return realTime.toString();
     }
 }
