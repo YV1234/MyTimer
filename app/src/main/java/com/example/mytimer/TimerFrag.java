@@ -1,6 +1,7 @@
 package com.example.mytimer;
 import android.annotation.SuppressLint;
 import android.app.AlertDialog;
+import android.content.Context;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
@@ -10,12 +11,15 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.animation.ObjectAnimator;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.TextView;
 import android.view.WindowManager;
+import android.widget.Toast;
+
 import androidx.fragment.app.Fragment;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import java.util.Objects;
@@ -61,7 +65,7 @@ public class TimerFrag extends Fragment {
                     running[0] = false;
                     stopWatch.stop();
                     requireActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-                    bigTime(button, 90, 80, 300);
+                    bigTime(button, 90, 75, 300);
                     slideAllIn();
                     disableButton(button, 300);
                 }
@@ -117,13 +121,13 @@ public class TimerFrag extends Fragment {
                 if(running[0]) {
                     stopWatch.start();
                     requireActivity().getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-                    bigTime(button, 80, 90, 300);
+                    bigTime(button, 75, 90, 300);
                     slideAllUp();
                     scrambler.generate();
                 } else {
                     stopWatch.stop();
                     requireActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-                    bigTime(button, 90, 80, 300);
+                    bigTime(button, 90, 75, 300);
                     slideAllIn();
                     disableButton(button, 300);
                 }
@@ -141,6 +145,8 @@ public class TimerFrag extends Fragment {
         add.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                final boolean[] isPlus = {false};
+                final boolean[] isDnf = {false};
                 LayoutInflater inflater = getLayoutInflater();
                 View dialogView = inflater.inflate(R.layout.add_time_popup, null);
 
@@ -159,6 +165,9 @@ public class TimerFrag extends Fragment {
                 dialog.getWindow().setLayout(width, height);
                 dialog.getWindow().getDecorView().clearFocus();
 
+                Button plusTwo = dialog.findViewById(R.id.plusTwo);
+                Button dnf = dialog.findViewById(R.id.dnf);
+                Button check = dialog.findViewById(R.id.check);
                 EditText typingBar = dialog.findViewById(R.id.bar_time);
                 typingBar.requestFocus();
                 dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
@@ -166,20 +175,59 @@ public class TimerFrag extends Fragment {
                 typingBar.setOnEditorActionListener(new TextView.OnEditorActionListener() {
                     @Override
                     public boolean onEditorAction(TextView v, int actionId, KeyEvent event) {
-                        if(actionId == EditorInfo.IME_ACTION_DONE) {
-                            String enteredRes = typingBar.getText().toString();
-                            String result = fixEnteredTime(enteredRes);
-                            if(!result.equals("DNF")) {
-                                button.setText(result);
-                                scrambler.generate();
-                                dialog.dismiss();
-                            }
-                            return true;
+                        check.performClick();
+                        return true;
+                    }
+                });
+
+                check.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        String enteredRes = typingBar.getText().toString();
+                        if(isDnf[0]) isPlus[0] = false;
+                        String result = fixEnteredTime(enteredRes, isPlus[0]);
+                        if(!result.equals("DNF")) {
+                            if(isPlus[0]) result += " +";
+                            if(isDnf[0]) result = "DNF";
+
+                            button.setText(result);
+                            currentT = result;
+                            scrambler.generate();
+                            dialog.dismiss();
                         }
-                        return false;
+                    }
+                });
+
+                plusTwo.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        if(isPlus[0]) {
+                            plusTwo.setBackgroundColor(Color.BLACK);
+                            isPlus[0] = false;
+                        } else {
+                            plusTwo.setBackgroundColor(Color.RED);
+                            isPlus[0] = true;
+                            if(isDnf[0]) dnf.performClick();
+                        }
+                    }
+                });
+
+                dnf.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        if(isDnf[0]) {
+                            dnf.setBackgroundColor(Color.BLACK);
+                            isDnf[0] = false;
+                        } else {
+                            dnf.setBackgroundColor(Color.RED);
+                            isDnf[0] = true;
+                            if(isPlus[0]) plusTwo.performClick();
+                        }
                     }
                 });
             }
+
+
 
 
         });
@@ -253,36 +301,39 @@ public class TimerFrag extends Fragment {
         }, duration);
     }
 
-    private String fixEnteredTime(String time) {
-        StringBuilder realTime = new StringBuilder();
-        boolean nonZero = false;
-        for(int i = 0; i < time.length(); i++) {
-            if(time.charAt(i) != '.') {
-                if(nonZero || time.charAt(i) != '0') {
-                    nonZero = true;
-                    realTime.append(time.charAt(i));
-                }
-            }
-        }
-        int len = realTime.length();
-        if(len == 1) {
-            realTime.insert(0, "0.0");
-        } else if (len == 2){
-            realTime.insert(0, "0.");
-        } else if (len == 3) {
-            realTime = new StringBuilder(realTime.charAt(0) + "." + realTime.substring(1, 3));
-        } else if (len == 4) {
-            realTime = new StringBuilder(realTime.substring(0, 2) + "." + realTime.substring(2, 4));
+    @SuppressLint("DefaultLocale")
+    private String fixEnteredTime(String time, boolean plusTwo) {
+        String realTime = "";
+
+        if (time.equals("")) return "DNF";
+
+        String cleanTime = time.replace(".", "");
+        cleanTime = cleanTime.replaceFirst("^0+", ""); // Remove leading zero
+
+        int decimals = Integer.parseInt(cleanTime);
+        if(plusTwo) decimals += 200;
+        int len = cleanTime.length();
+
+
+        if(decimals < 100) {
+            realTime = "0." + String.format("%02d", decimals);
+        } else if (decimals < 6000) {
+            realTime = (decimals/ 100) + "." + String.format("%02d", decimals % 100);
+        } else if (decimals < 10000) {
+            int minutes = decimals / 6000;
+            int remaining = decimals % 6000;
+            int seconds = remaining / 100;
+            int hundredths = remaining % 100;
+
+            realTime = String.format("%d:%02d.%02d", minutes, seconds, hundredths);
+        } else if ((len == 5 || len == 6) && decimals < 596000) {
+            int seconds = (decimals/10000)*60 + (decimals%10000)/100;
+            int hundredths = decimals%100;
+            realTime = fixTime(Float.parseFloat(String.format("%d.%02d", seconds, hundredths)));
         } else {
             return "DNF";
         }
 
-        float checkMinutes = Float.parseFloat(String.valueOf(realTime));
-
-        if(checkMinutes >= 60 && (len == 4 || len == 5)) {
-            String fixedTime = fixTime(checkMinutes);
-            return fixedTime;
-        }
-        return realTime.toString();
+        return realTime;
     }
 }
