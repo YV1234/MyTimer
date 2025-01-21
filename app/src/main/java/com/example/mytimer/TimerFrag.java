@@ -1,7 +1,6 @@
 package com.example.mytimer;
 import android.annotation.SuppressLint;
 import android.app.AlertDialog;
-import android.content.Context;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
@@ -10,8 +9,6 @@ import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.inputmethod.EditorInfo;
-import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.animation.ObjectAnimator;
 import android.widget.EditText;
@@ -19,7 +16,6 @@ import android.widget.ImageButton;
 import android.widget.TextView;
 import android.view.WindowManager;
 import android.widget.Toast;
-
 import androidx.fragment.app.Fragment;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import java.util.Objects;
@@ -303,9 +299,9 @@ public class TimerFrag extends Fragment {
 
     @SuppressLint("DefaultLocale")
     private String fixEnteredTime(String time, boolean plusTwo) {
-        String realTime = "";
+        String realTime;
 
-        if (time.equals("")) return "DNF";
+        if(time.isEmpty()) return "DNF";
 
         String cleanTime = time.replace(".", "");
         cleanTime = cleanTime.replaceFirst("^0+", ""); // Remove leading zero
