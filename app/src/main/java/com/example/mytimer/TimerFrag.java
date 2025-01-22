@@ -180,21 +180,29 @@ public class TimerFrag extends Fragment {
                 });
 
                 typingBar.addTextChangedListener(new TextWatcher() {
+                    private boolean isEditing = false;
                     @Override
                     public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-
                     }
 
                     @Override
                     public void onTextChanged(CharSequence s, int start, int before, int count) {
+                        if (isEditing) return;
 
+                        isEditing = true;
+
+                        String FixedText = fixEnteredTime(s.toString(), false);
+                        if(!FixedText.equals(s.toString())) {
+                            typingBar.setText(FixedText);
+                            typingBar.setSelection(FixedText.length());
+                        }
+
+                        isEditing = false;
                     }
 
                     @Override
                     public void afterTextChanged(Editable s) {
-//                        String ChangedText = fixEnteredTime(s.toString(), false);
-//                        typingBar.setText(ChangedText);
-//                        typingBar.setSelection(ChangedText.length());
+
                     }
                 });
 
@@ -204,7 +212,7 @@ public class TimerFrag extends Fragment {
                         String enteredRes = typingBar.getText().toString();
                         if(isDnf[0]) isPlus[0] = false;
                         String result = fixEnteredTime(enteredRes, isPlus[0]);
-                        if(!result.equals("DNF")) {
+                        if(!result.isEmpty() && !result.equals("DNF")) {
                             if(isPlus[0]) result += " +";
                             if(isDnf[0]) result = "DNF";
 
@@ -245,13 +253,14 @@ public class TimerFrag extends Fragment {
                 });
 
                 InputFilter blockCharacterFilter = (source, start, end, dest, dstart, dend) -> {
-                    if (source != null && source.toString().contains(".")) {
+                    if (source != null && source.toString().contains("@")) {
                         return "";
                     }
                     return null;
                 };
 
-                typingBar.setFilters(new InputFilter[]{blockCharacterFilter});
+                typingBar.setFilters(new InputFilter[]{blockCharacterFilter,
+                        new InputFilter.LengthFilter(8)});
 
             }
 
@@ -333,9 +342,11 @@ public class TimerFrag extends Fragment {
     private String fixEnteredTime(String time, boolean plusTwo) {
         String realTime;
 
-        if(time.isEmpty() || Integer.parseInt(time) == 0) return "DNF";
+        if(time.isEmpty()) return "";
 
-        String cleanTime = time.replace(".", "");
+        String cleanTime = time.replace(".", "").replace(":", "");
+         if(Integer.parseInt(cleanTime) == 0) return "";
+
         cleanTime = cleanTime.replaceFirst("^0+", ""); // Remove leading zero
 
         int decimals = Integer.parseInt(cleanTime);
