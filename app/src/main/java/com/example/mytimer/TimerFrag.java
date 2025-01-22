@@ -187,22 +187,24 @@ public class TimerFrag extends Fragment {
 
                     @Override
                     public void onTextChanged(CharSequence s, int start, int before, int count) {
+
+                    }
+
+                    @Override
+                    public void afterTextChanged(Editable s) {
                         if (isEditing) return;
 
                         isEditing = true;
 
                         String FixedText = fixEnteredTime(s.toString(), false);
                         if(!FixedText.equals(s.toString())) {
+                            typingBar.removeTextChangedListener(this);
                             typingBar.setText(FixedText);
                             typingBar.setSelection(FixedText.length());
+                            typingBar.addTextChangedListener(this);
                         }
 
                         isEditing = false;
-                    }
-
-                    @Override
-                    public void afterTextChanged(Editable s) {
-
                     }
                 });
 
@@ -345,7 +347,7 @@ public class TimerFrag extends Fragment {
         if(time.isEmpty()) return "";
 
         String cleanTime = time.replace(".", "").replace(":", "");
-         if(Integer.parseInt(cleanTime) == 0) return "";
+         if(cleanTime.isEmpty() || Integer.parseInt(cleanTime) == 0) return "";
 
         cleanTime = cleanTime.replaceFirst("^0+", ""); // Remove leading zero
 
