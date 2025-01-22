@@ -37,10 +37,11 @@
         android:cursorVisible="true"
         android:focusableInTouchMode="true"
         android:gravity="center"
+        android:imeOptions="actionDone"
         android:inputType="numberDecimal"
+        android:maxLength="7"
         android:textSize="20sp"
         android:textStyle="bold"
-        android:imeOptions="actionDone"
         tools:ignore="Autofill,LabelFor,SpeakableTextPresentCheck,TouchTargetSizeCheck" />
 
     <Button

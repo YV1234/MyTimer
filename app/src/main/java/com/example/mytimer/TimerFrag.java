@@ -4,6 +4,9 @@ import android.app.AlertDialog;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
+import android.text.Editable;
+import android.text.InputFilter;
+import android.text.TextWatcher;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
@@ -176,6 +179,25 @@ public class TimerFrag extends Fragment {
                     }
                 });
 
+                typingBar.addTextChangedListener(new TextWatcher() {
+                    @Override
+                    public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+
+                    }
+
+                    @Override
+                    public void onTextChanged(CharSequence s, int start, int before, int count) {
+
+                    }
+
+                    @Override
+                    public void afterTextChanged(Editable s) {
+//                        String ChangedText = fixEnteredTime(s.toString(), false);
+//                        typingBar.setText(ChangedText);
+//                        typingBar.setSelection(ChangedText.length());
+                    }
+                });
+
                 check.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
@@ -221,6 +243,16 @@ public class TimerFrag extends Fragment {
                         }
                     }
                 });
+
+                InputFilter blockCharacterFilter = (source, start, end, dest, dstart, dend) -> {
+                    if (source != null && source.toString().contains(".")) {
+                        return "";
+                    }
+                    return null;
+                };
+
+                typingBar.setFilters(new InputFilter[]{blockCharacterFilter});
+
             }
 
 
@@ -301,7 +333,7 @@ public class TimerFrag extends Fragment {
     private String fixEnteredTime(String time, boolean plusTwo) {
         String realTime;
 
-        if(time.isEmpty()) return "DNF";
+        if(time.isEmpty() || Integer.parseInt(time) == 0) return "DNF";
 
         String cleanTime = time.replace(".", "");
         cleanTime = cleanTime.replaceFirst("^0+", ""); // Remove leading zero
