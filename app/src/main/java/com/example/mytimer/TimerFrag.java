@@ -181,7 +181,7 @@ public class TimerFrag extends Fragment {
 
                 typingBar.addTextChangedListener(new TextWatcher() {
                     private boolean isEditing = false;
-                    String[] originalText = new String[1];
+                    final String[] originalText = new String[1];
 
                     @Override
                     public void beforeTextChanged(CharSequence s, int start, int count, int after) {
@@ -260,15 +260,8 @@ public class TimerFrag extends Fragment {
                     }
                 });
 
-                InputFilter blockCharacterFilter = (source, start, end, dest, dstart, dend) -> {
-                    if (source != null && source.toString().contains("@")) {
-                        return "";
-                    }
-                    return null;
-                };
 
-                typingBar.setFilters(new InputFilter[]{blockCharacterFilter,
-                        new InputFilter.LengthFilter(8)});
+                typingBar.setFilters(new InputFilter[]{new InputFilter.LengthFilter(8)});
 
             }
 
