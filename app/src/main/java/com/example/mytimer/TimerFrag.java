@@ -141,6 +141,8 @@ public class TimerFrag extends Fragment {
             }
         });
 
+
+
         add.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -179,25 +181,36 @@ public class TimerFrag extends Fragment {
                     }
                 });
 
+
+
                 typingBar.addTextChangedListener(new TextWatcher() {
                     private boolean isEditing = false;
                     final String[] originalText = new String[1];
 
                     @Override
                     public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-                        originalText[0] = s.toString();
+
                     }
                     @Override
                     public void onTextChanged(CharSequence s, int start, int before, int count) {
+
+                    }
+
+                    @Override
+                    public void afterTextChanged(Editable s) {
                         if (isEditing) return;
 
                         isEditing = true;
 
-                        String FixedText = fixEnteredTimeLive(s.toString(), false);
-                        if(!FixedText.equals(s.toString()) && !FixedText.equals("DNF")) {
+                        String fixedText = fixEnteredTimeLive(s.toString(), false);
+                        if(!fixedText.equals(s.toString()) && !fixedText.equals("DNF")) {
                             typingBar.removeTextChangedListener(this);
-                            typingBar.setText(FixedText);
-                            typingBar.setSelection(FixedText.length());
+                            if(!fixedText.contains(":")) {
+                                s.replace(0, s.length(), fixedText);
+                            } else {
+                                typingBar.setText(fixedText);
+                                typingBar.setSelection(fixedText.length());
+                            }
                             typingBar.addTextChangedListener(this);
                         } else {
                             typingBar.setText(originalText[0]);
@@ -205,11 +218,6 @@ public class TimerFrag extends Fragment {
                         }
 
                         isEditing = false;
-                    }
-
-                    @Override
-                    public void afterTextChanged(Editable s) {
-
                     }
                 });
 
