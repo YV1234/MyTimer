@@ -18,7 +18,7 @@ import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.TextView;
 import android.view.WindowManager;
-import android.widget.Toast;
+
 import androidx.fragment.app.Fragment;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import java.util.Objects;
@@ -181,30 +181,35 @@ public class TimerFrag extends Fragment {
 
                 typingBar.addTextChangedListener(new TextWatcher() {
                     private boolean isEditing = false;
+                    String[] originalText = new String[1];
+
                     @Override
                     public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+                        originalText[0] = s.toString();
                     }
-
                     @Override
                     public void onTextChanged(CharSequence s, int start, int before, int count) {
-
-                    }
-
-                    @Override
-                    public void afterTextChanged(Editable s) {
                         if (isEditing) return;
 
                         isEditing = true;
 
-                        String FixedText = fixEnteredTime(s.toString(), false);
-                        if(!FixedText.equals(s.toString())) {
+                        String FixedText = fixEnteredTimeLive(s.toString(), false);
+                        if(!FixedText.equals(s.toString()) && !FixedText.equals("DNF")) {
                             typingBar.removeTextChangedListener(this);
                             typingBar.setText(FixedText);
                             typingBar.setSelection(FixedText.length());
                             typingBar.addTextChangedListener(this);
+                        } else {
+                            typingBar.setText(originalText[0]);
+                            typingBar.setSelection(originalText[0].length()-1);
                         }
 
                         isEditing = false;
+                    }
+
+                    @Override
+                    public void afterTextChanged(Editable s) {
+
                     }
                 });
 
@@ -213,7 +218,8 @@ public class TimerFrag extends Fragment {
                     public void onClick(View v) {
                         String enteredRes = typingBar.getText().toString();
                         if(isDnf[0]) isPlus[0] = false;
-                        String result = fixEnteredTime(enteredRes, isPlus[0]);
+                        String result = fixEnteredTimeLive(enteredRes, isPlus[0]);
+                        result = fixEnteredTimeFinal(result);
                         if(!result.isEmpty() && !result.equals("DNF")) {
                             if(isPlus[0]) result += " +";
                             if(isDnf[0]) result = "DNF";
@@ -341,7 +347,7 @@ public class TimerFrag extends Fragment {
     }
 
     @SuppressLint("DefaultLocale")
-    private String fixEnteredTime(String time, boolean plusTwo) {
+    private String fixEnteredTimeLive(String time, boolean plusTwo) {
         String realTime;
 
         if(time.isEmpty()) return "";
@@ -358,7 +364,7 @@ public class TimerFrag extends Fragment {
 
         if(decimals < 100) {
             realTime = "0." + String.format("%02d", decimals);
-        } else if (decimals < 6000) {
+        } else if (decimals < 10000) {
             realTime = (decimals/ 100) + "." + String.format("%02d", decimals % 100);
         } else if (decimals < 10000) {
             int minutes = decimals / 6000;
@@ -367,7 +373,12 @@ public class TimerFrag extends Fragment {
             int hundredths = remaining % 100;
 
             realTime = String.format("%d:%02d.%02d", minutes, seconds, hundredths);
-        } else if ((len == 5 || len == 6) && decimals < 596000) {
+        } else if (len == 5) {
+            int minutes = decimals / 10000;
+            int seconds = (decimals%10000)/100;
+            int hundredths = decimals%100;
+            realTime = String.format("%d:%02d.%02d", minutes, seconds, hundredths);
+        } else if (len == 6 && decimals < 596000) {
             int seconds = (decimals/10000)*60 + (decimals%10000)/100;
             int hundredths = decimals%100;
             realTime = fixTime(Float.parseFloat(String.format("%d.%02d", seconds, hundredths)));
@@ -376,5 +387,31 @@ public class TimerFrag extends Fragment {
         }
 
         return realTime;
+    }
+
+    @SuppressLint("DefaultLocale")
+    private String fixEnteredTimeFinal(String result) {
+        String finalResult = result;
+        finalResult = finalResult.replace(":", "").replace(".", "").replaceFirst("^0+", "");;
+
+        int decimals = Integer.parseInt(finalResult);
+        if(decimals<6000) {
+            return result;
+        } else if(decimals < 10000) {
+            int minutes = 1;
+            int seconds = (decimals/100)-60;
+            int hundredths = decimals%100;
+
+            finalResult = String.format("%d:%02d.%02d", minutes, seconds, hundredths);
+        } else if (decimals < 100000) {
+            int minutes = decimals/10000 + (decimals%10000)/6000;
+            int seconds = ((decimals/100)%100)-((decimals%10000)/6000)*60;
+            int hundredths = decimals%100;
+
+            finalResult = String.format("%d:%02d.%02d", minutes, seconds, hundredths);
+        } else {
+            return result;
+        }
+        return finalResult;
     }
 }
