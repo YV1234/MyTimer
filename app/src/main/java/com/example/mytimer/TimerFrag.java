@@ -36,6 +36,7 @@ public class TimerFrag extends Fragment {
     private ImageButton addTwo;
     private ImageButton dnfSolve;
     private ImageButton deleteSolve;
+    private ImageButton abort;
     private TextView scramble;
     private final Boolean[] running = {false};
     private StopWatch stopWatch;
@@ -58,11 +59,13 @@ public class TimerFrag extends Fragment {
         addTwo = view.findViewById(R.id.addTwo);
         deleteSolve = view.findViewById(R.id.deleteSolve);
         dnfSolve = view.findViewById(R.id.dnfSolve);
+        abort = view.findViewById(R.id.abort);
         builder = new AlertDialog.Builder(requireActivity());
         scramble = view.findViewById(R.id.scramble);
         button.setText(currentT);
 
         hideAll(true);
+        hideImageButton(abort, true);
 
         screen.setOnTouchListener(new View.OnTouchListener() {
             @SuppressLint("ClickableViewAccessibility")
@@ -131,6 +134,7 @@ public class TimerFrag extends Fragment {
                     requireActivity().getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                     bigTime(button, 70, 90, 300);
                     slideAllUp();
+                    hideImageButton(abort, false);
                     hideAll(false);
                     scrambler.generate();
                 } else {
@@ -163,11 +167,24 @@ public class TimerFrag extends Fragment {
                             digit += 2;
                             text = fixEnteredTimeLive(text, true);
                             text = fixEnteredTimeFinal(text);
+                            currentT = text;
                             button.setText(text + " +");
                             hideAll(true);
+                            showImageButton(abort, true);
                             break;
                         }
                     }
+                }
+            }
+        });
+
+        dnfSolve.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if(!currentT.equals("DNF")) {
+                    button.setText("DNF");
+                    hideAll(true);
+                    showImageButton(abort, true);
                 }
             }
         });
@@ -261,7 +278,13 @@ public class TimerFrag extends Fragment {
 
                             button.setText(result);
                             currentT = result;
-                            showAll(true);
+                            if(!isPlus[0]) {
+                                hideImageButton(abort, true);
+                                showAll(true);
+                            } else {
+                                hideAll(true);
+                                showImageButton(abort, true);
+                            }
                             scrambler.generate();
                             dialog.dismiss();
                         }
