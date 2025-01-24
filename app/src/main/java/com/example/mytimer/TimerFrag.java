@@ -1,7 +1,6 @@
 package com.example.mytimer;
 import android.annotation.SuppressLint;
 import android.app.AlertDialog;
-import android.content.res.Configuration;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
@@ -34,6 +33,9 @@ public class TimerFrag extends Fragment {
     private ImageButton add;
     private ImageButton next;
     private ImageButton last;
+    private ImageButton addTwo;
+    private ImageButton dnfSolve;
+    private ImageButton deleteSolve;
     private TextView scramble;
     private final Boolean[] running = {false};
     private StopWatch stopWatch;
@@ -53,10 +55,14 @@ public class TimerFrag extends Fragment {
         next = view.findViewById(R.id.next);
         last = view.findViewById(R.id.last);
         add = view.findViewById(R.id.add);
+        addTwo = view.findViewById(R.id.addTwo);
+        deleteSolve = view.findViewById(R.id.deleteSolve);
+        dnfSolve = view.findViewById(R.id.dnfSolve);
         builder = new AlertDialog.Builder(requireActivity());
         scramble = view.findViewById(R.id.scramble);
         button.setText(currentT);
 
+        hideAll(true);
 
         screen.setOnTouchListener(new View.OnTouchListener() {
             @SuppressLint("ClickableViewAccessibility")
@@ -69,6 +75,7 @@ public class TimerFrag extends Fragment {
                     bigTime(button, 90, 70, 300);
                     slideAllIn();
                     disableButton(button, 300);
+                    showAll(false);
                 }
                 return false;
             }
@@ -124,12 +131,14 @@ public class TimerFrag extends Fragment {
                     requireActivity().getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                     bigTime(button, 70, 90, 300);
                     slideAllUp();
+                    hideAll(false);
                     scrambler.generate();
                 } else {
                     stopWatch.stop();
                     requireActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                     bigTime(button, 90, 70, 300);
                     slideAllIn();
+                    showAll(false);
                     disableButton(button, 300);
                 }
 
@@ -140,6 +149,26 @@ public class TimerFrag extends Fragment {
             @Override
             public void onClick(View v) {
                 scrambler.generate();
+            }
+        });
+
+        addTwo.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if(!currentT.contains("+")) {
+                    String text = button.getText().toString();
+                    for(int i = 0; i<text.length(); i++) {
+                        if(text.charAt(i) == '.') {
+                            int digit = (int) text.charAt(i-1);
+                            digit += 2;
+                            text = fixEnteredTimeLive(text, true);
+                            text = fixEnteredTimeFinal(text);
+                            button.setText(text + " +");
+                            hideAll(true);
+                            break;
+                        }
+                    }
+                }
             }
         });
 
@@ -232,6 +261,7 @@ public class TimerFrag extends Fragment {
 
                             button.setText(result);
                             currentT = result;
+                            showAll(true);
                             scrambler.generate();
                             dialog.dismiss();
                         }
@@ -337,6 +367,50 @@ public class TimerFrag extends Fragment {
             button.setEnabled(true);
             button.setClickable(true);
         }, duration);
+    }
+
+    private void hideImageButton(ImageButton button, boolean now) {
+        if(button.getAlpha() == 0f) {
+            return;
+        }
+        button.setClickable(false);
+        button.setEnabled(false);
+        ObjectAnimator fadeOut = ObjectAnimator.ofFloat(button, "alpha", 1f, 0f);
+        if(now) {
+            fadeOut.setDuration(0);
+        } else {
+            fadeOut.setDuration(300);
+        }
+        fadeOut.start();
+    }
+
+    private void showImageButton(ImageButton button, boolean now) {
+
+
+        ObjectAnimator fadeIn = ObjectAnimator.ofFloat(button, "alpha", 0f, 1f);
+        if(now) {
+            fadeIn.setDuration(0);
+        } else {
+            fadeIn.setDuration(300);
+        }
+        fadeIn.start();
+
+        new Handler().postDelayed(() -> {
+            button.setClickable(true);
+            button.setEnabled(true);
+        },300);
+    }
+
+    private void hideAll(Boolean now) {
+        hideImageButton(addTwo, now);
+        hideImageButton(dnfSolve, now);
+        hideImageButton(deleteSolve, now);
+    }
+
+    private void showAll(Boolean now) {
+        showImageButton(addTwo, now);
+        showImageButton(dnfSolve, now);
+        showImageButton(deleteSolve, now);
     }
 
     @SuppressLint("DefaultLocale")
