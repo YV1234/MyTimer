@@ -1,11 +1,13 @@
 package com.example.mytimer;
 import android.annotation.SuppressLint;
 import android.app.AlertDialog;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
 import android.text.Editable;
 import android.text.InputFilter;
+import android.text.InputType;
 import android.text.TextWatcher;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
@@ -64,7 +66,7 @@ public class TimerFrag extends Fragment {
                     running[0] = false;
                     stopWatch.stop();
                     requireActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-                    bigTime(button, 90, 75, 300);
+                    bigTime(button, 90, 70, 300);
                     slideAllIn();
                     disableButton(button, 300);
                 }
@@ -120,13 +122,13 @@ public class TimerFrag extends Fragment {
                 if(running[0]) {
                     stopWatch.start();
                     requireActivity().getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-                    bigTime(button, 75, 90, 300);
+                    bigTime(button, 70, 90, 300);
                     slideAllUp();
                     scrambler.generate();
                 } else {
                     stopWatch.stop();
                     requireActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-                    bigTime(button, 90, 75, 300);
+                    bigTime(button, 90, 70, 300);
                     slideAllIn();
                     disableButton(button, 300);
                 }
@@ -171,6 +173,7 @@ public class TimerFrag extends Fragment {
                 Button check = dialog.findViewById(R.id.check);
                 EditText typingBar = dialog.findViewById(R.id.bar_time);
                 typingBar.requestFocus();
+                typingBar.setRawInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
                 dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
 
                 typingBar.setOnEditorActionListener(new TextView.OnEditorActionListener() {
@@ -189,7 +192,7 @@ public class TimerFrag extends Fragment {
 
                     @Override
                     public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-
+                        originalText[0] = s.toString();
                     }
                     @Override
                     public void onTextChanged(CharSequence s, int start, int before, int count) {
@@ -205,12 +208,7 @@ public class TimerFrag extends Fragment {
                         String fixedText = fixEnteredTimeLive(s.toString(), false);
                         if(!fixedText.equals(s.toString()) && !fixedText.equals("DNF")) {
                             typingBar.removeTextChangedListener(this);
-                            if(!fixedText.contains(":")) {
-                                s.replace(0, s.length(), fixedText);
-                            } else {
-                                typingBar.setText(fixedText);
-                                typingBar.setSelection(fixedText.length());
-                            }
+                            s.replace(0, s.length(), fixedText);
                             typingBar.addTextChangedListener(this);
                         } else {
                             typingBar.setText(originalText[0]);
@@ -268,16 +266,10 @@ public class TimerFrag extends Fragment {
                     }
                 });
 
-
-                typingBar.setFilters(new InputFilter[]{new InputFilter.LengthFilter(8)});
-
+                typingBar.setFilters(new InputFilter[]{
+                        new InputFilter.LengthFilter(8)});
             }
-
-
-
-
         });
-
         return view;
     }
 
