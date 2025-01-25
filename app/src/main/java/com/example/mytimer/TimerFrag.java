@@ -41,6 +41,7 @@ public class TimerFrag extends Fragment {
     private final Boolean[] running = {false};
     private StopWatch stopWatch;
     private String currentT = "0.00";
+    private boolean isTimerTouched = false;
 
     public TimerFrag(){
         // require a empty public constructor
@@ -87,7 +88,6 @@ public class TimerFrag extends Fragment {
             @SuppressLint("SetTextI18n")
             @Override
             public boolean onTouch(View v, MotionEvent event) {
-
                 if(event.getAction() == MotionEvent.ACTION_DOWN) {
                     if(!running[0]) {
                         button.setTextColor(Color.YELLOW);
@@ -136,6 +136,7 @@ public class TimerFrag extends Fragment {
                     slideAllUp();
                     hideImageButton(abort, false);
                     hideAll(false);
+
                     scrambler.generate();
                 } else {
                     stopWatch.stop();
@@ -160,17 +161,15 @@ public class TimerFrag extends Fragment {
             @Override
             public void onClick(View v) {
                 if(!currentT.contains("+")) {
-                    String text = button.getText().toString();
+                    String text = currentT;
                     for(int i = 0; i<text.length(); i++) {
                         if(text.charAt(i) == '.') {
-                            int digit = (int) text.charAt(i-1);
-                            digit += 2;
                             text = fixEnteredTimeLive(text, true);
                             text = fixEnteredTimeFinal(text);
-                            currentT = text;
-                            button.setText(text + " +");
+                            currentT = text + " +";
+                            if(!button.isPressed()) button.setText(currentT);
                             hideAll(true);
-                            showImageButton(abort, true);
+                            showImageButton(abort, true, 0);
                             break;
                         }
                     }
@@ -181,11 +180,10 @@ public class TimerFrag extends Fragment {
         dnfSolve.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                if(!currentT.equals("DNF")) {
-                    button.setText("DNF");
-                    hideAll(true);
-                    showImageButton(abort, true);
-                }
+                currentT = "DNF";
+                if(!button.isPressed()) button.setText("DNF");
+                hideAll(true);
+                showImageButton(abort, true, 0);
             }
         });
 
@@ -278,12 +276,12 @@ public class TimerFrag extends Fragment {
 
                             button.setText(result);
                             currentT = result;
-                            if(!isPlus[0]) {
+                            if(!isPlus[0] && !isDnf[0]) {
                                 hideImageButton(abort, true);
                                 showAll(true);
                             } else {
                                 hideAll(true);
-                                showImageButton(abort, true);
+                                showImageButton(abort, true, 300);
                             }
                             scrambler.generate();
                             dialog.dismiss();
@@ -407,9 +405,7 @@ public class TimerFrag extends Fragment {
         fadeOut.start();
     }
 
-    private void showImageButton(ImageButton button, boolean now) {
-
-
+    private void showImageButton(ImageButton button, boolean now, int time) {
         ObjectAnimator fadeIn = ObjectAnimator.ofFloat(button, "alpha", 0f, 1f);
         if(now) {
             fadeIn.setDuration(0);
@@ -421,7 +417,7 @@ public class TimerFrag extends Fragment {
         new Handler().postDelayed(() -> {
             button.setClickable(true);
             button.setEnabled(true);
-        },300);
+        },time);
     }
 
     private void hideAll(Boolean now) {
@@ -431,9 +427,9 @@ public class TimerFrag extends Fragment {
     }
 
     private void showAll(Boolean now) {
-        showImageButton(addTwo, now);
-        showImageButton(dnfSolve, now);
-        showImageButton(deleteSolve, now);
+        showImageButton(addTwo, now, 300);
+        showImageButton(dnfSolve, now, 300);
+        showImageButton(deleteSolve, now, 300);
     }
 
     @SuppressLint("DefaultLocale")
