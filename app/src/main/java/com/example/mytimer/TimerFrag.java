@@ -41,6 +41,7 @@ public class TimerFrag extends Fragment {
     private final Boolean[] running = {false};
     private StopWatch stopWatch;
     private String currentT = "0.00";
+    private String saveTime;
     private boolean isTimerTouched = false;
 
     public TimerFrag(){
@@ -79,7 +80,7 @@ public class TimerFrag extends Fragment {
                     bigTime(button, 90, 70, 300);
                     slideAllIn();
                     disableButton(button, 300);
-                    showAll(false);
+                    showAll(false, 300);
                 }
                 return false;
             }
@@ -143,7 +144,7 @@ public class TimerFrag extends Fragment {
                     requireActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                     bigTime(button, 90, 70, 300);
                     slideAllIn();
-                    showAll(false);
+                    showAll(false, 300);
                     disableButton(button, 300);
                 }
 
@@ -160,12 +161,14 @@ public class TimerFrag extends Fragment {
         addTwo.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                saveTime = currentT;
                 if(!currentT.contains("+")) {
                     String text = currentT;
                     for(int i = 0; i<text.length(); i++) {
                         if(text.charAt(i) == '.') {
-                            text = fixEnteredTimeLive(text, true);
+                            text = fixEnteredTimeLive(text, true, false);
                             text = fixEnteredTimeFinal(text);
+                            saveTime = text;
                             currentT = text + " +";
                             if(!button.isPressed()) button.setText(currentT);
                             hideAll(true);
@@ -180,10 +183,27 @@ public class TimerFrag extends Fragment {
         dnfSolve.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                saveTime = currentT;
                 currentT = "DNF";
-                if(!button.isPressed()) button.setText("DNF");
+                if(!button.isPressed()) button.setText(currentT);
                 hideAll(true);
                 showImageButton(abort, true, 0);
+            }
+        });
+
+        abort.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if(currentT.equals("DNF")) {
+                    currentT = saveTime;
+                } else if(currentT.contains("+")) {
+                    currentT = fixEnteredTimeLive(saveTime, false, true);
+                    saveTime = currentT;
+                }
+
+                if(!button.isPressed()) button.setText(currentT);
+                hideImageButton(abort, true);
+                showAll(true, 0);
             }
         });
 
@@ -249,7 +269,7 @@ public class TimerFrag extends Fragment {
 
                         isEditing = true;
 
-                        String fixedText = fixEnteredTimeLive(s.toString(), false);
+                        String fixedText = fixEnteredTimeLive(s.toString(), false, false);
                         if(!fixedText.equals(s.toString()) && !fixedText.equals("DNF")) {
                             typingBar.removeTextChangedListener(this);
                             s.replace(0, s.length(), fixedText);
@@ -268,8 +288,9 @@ public class TimerFrag extends Fragment {
                     public void onClick(View v) {
                         String enteredRes = typingBar.getText().toString();
                         if(isDnf[0]) isPlus[0] = false;
-                        String result = fixEnteredTimeLive(enteredRes, isPlus[0]);
+                        String result = fixEnteredTimeLive(enteredRes, isPlus[0], false);
                         result = fixEnteredTimeFinal(result);
+                        saveTime = result;
                         if(!result.isEmpty() && !result.equals("DNF")) {
                             if(isPlus[0]) result += " +";
                             if(isDnf[0]) result = "DNF";
@@ -278,7 +299,7 @@ public class TimerFrag extends Fragment {
                             currentT = result;
                             if(!isPlus[0] && !isDnf[0]) {
                                 hideImageButton(abort, true);
-                                showAll(true);
+                                showAll(true, 300);
                             } else {
                                 hideAll(true);
                                 showImageButton(abort, true, 300);
@@ -412,6 +433,7 @@ public class TimerFrag extends Fragment {
         } else {
             fadeIn.setDuration(300);
         }
+        if(button.getVisibility() == Button.INVISIBLE) button.setVisibility(View.VISIBLE);
         fadeIn.start();
 
         new Handler().postDelayed(() -> {
@@ -426,14 +448,14 @@ public class TimerFrag extends Fragment {
         hideImageButton(deleteSolve, now);
     }
 
-    private void showAll(Boolean now) {
-        showImageButton(addTwo, now, 300);
-        showImageButton(dnfSolve, now, 300);
-        showImageButton(deleteSolve, now, 300);
+    private void showAll(Boolean now, int time) {
+        showImageButton(addTwo, now, time);
+        showImageButton(dnfSolve, now, time);
+        showImageButton(deleteSolve, now, time);
     }
 
     @SuppressLint("DefaultLocale")
-    private String fixEnteredTimeLive(String time, boolean plusTwo) {
+    private String fixEnteredTimeLive(String time, boolean plusTwo, boolean minusTwo) {
         String realTime;
 
         if(time.isEmpty()) return "";
@@ -445,6 +467,7 @@ public class TimerFrag extends Fragment {
 
         int decimals = Integer.parseInt(cleanTime);
         if(plusTwo) decimals += 200;
+        if(minusTwo) decimals -= 200;
         int len = cleanTime.length();
 
 
