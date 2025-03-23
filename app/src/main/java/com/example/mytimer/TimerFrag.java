@@ -19,9 +19,12 @@ import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.TextView;
 import android.view.WindowManager;
+import android.widget.Toast;
 
 import androidx.fragment.app.Fragment;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+
+import java.util.Arrays;
 import java.util.Objects;
 
 
@@ -124,6 +127,11 @@ public class TimerFrag extends Fragment {
             public void onGenScramble(String newScramble) {
                 scramble.setText(newScramble);
             }
+
+            @Override
+            public void onCreateLayout(char[] side) {
+                Toast.makeText(getActivity() , Arrays.toString(side), Toast.LENGTH_LONG).show();
+            }
         });
 
         button.setOnClickListener(new View.OnClickListener() {
@@ -137,9 +145,9 @@ public class TimerFrag extends Fragment {
                     slideAllUp();
                     hideImageButton(abort, false);
                     hideAll(false);
-
                     scrambler.generate();
                 } else {
+                    scrambler.getLayout();
                     stopWatch.stop();
                     requireActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                     bigTime(button, 90, 70, 300);
@@ -287,7 +295,9 @@ public class TimerFrag extends Fragment {
                     @Override
                     public void onClick(View v) {
                         String enteredRes = typingBar.getText().toString();
+                        if(enteredRes.isEmpty()) return;
                         if(isDnf[0]) isPlus[0] = false;
+
                         String result = fixEnteredTimeLive(enteredRes, isPlus[0], false);
                         result = fixEnteredTimeFinal(result);
                         saveTime = result;
@@ -467,7 +477,13 @@ public class TimerFrag extends Fragment {
 
         int decimals = Integer.parseInt(cleanTime);
         if(plusTwo) decimals += 200;
-        if(minusTwo) decimals -= 200;
+        if(minusTwo) {
+            if(decimals%1000 < 200) {
+                decimals -= 4200;
+            } else {
+                decimals -= 200;
+            }
+        }
         int len = cleanTime.length();
 
 
