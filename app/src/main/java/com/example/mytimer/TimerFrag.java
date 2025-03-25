@@ -16,6 +16,7 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.animation.ObjectAnimator;
 import android.widget.EditText;
+import android.widget.GridLayout;
 import android.widget.ImageButton;
 import android.widget.TextView;
 import android.view.WindowManager;
@@ -47,6 +48,8 @@ public class TimerFrag extends Fragment {
     private String saveTime;
     private boolean isTimerTouched = false;
 
+    private GridLayout cubeLayout;
+
     public TimerFrag(){
         // require a empty public constructor
     }
@@ -67,10 +70,13 @@ public class TimerFrag extends Fragment {
         abort = view.findViewById(R.id.abort);
         builder = new AlertDialog.Builder(requireActivity());
         scramble = view.findViewById(R.id.scramble);
+        cubeLayout = view.findViewById(R.id.cubeLayout);
         button.setText(currentT);
 
         hideAll(true);
         hideImageButton(abort, true);
+
+
 
         screen.setOnTouchListener(new View.OnTouchListener() {
             @SuppressLint("ClickableViewAccessibility")
@@ -122,17 +128,17 @@ public class TimerFrag extends Fragment {
         });
 
         Scramble scrambler = new Scramble();
+
+
+
         scrambler.setScrambleListener(new ScrambleListener() {
             @Override
             public void onGenScramble(String newScramble) {
                 scramble.setText(newScramble);
             }
-
-            @Override
-            public void onCreateLayout(char[] side) {
-                Toast.makeText(getActivity() , Arrays.toString(side), Toast.LENGTH_LONG).show();
-            }
         });
+
+
 
         button.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -146,8 +152,10 @@ public class TimerFrag extends Fragment {
                     hideImageButton(abort, false);
                     hideAll(false);
                     scrambler.generate();
+                    new Handler().postDelayed(() -> {
+                        createLayout(scrambler);
+                    },100);
                 } else {
-                    scrambler.getLayout();
                     stopWatch.stop();
                     requireActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                     bigTime(button, 90, 70, 300);
@@ -163,6 +171,9 @@ public class TimerFrag extends Fragment {
             @Override
             public void onClick(View v) {
                 scrambler.generate();
+                new Handler().postDelayed(() -> {
+                    createLayout(scrambler);
+                },100);
             }
         });
 
@@ -315,6 +326,9 @@ public class TimerFrag extends Fragment {
                                 showImageButton(abort, true, 300);
                             }
                             scrambler.generate();
+                            new Handler().postDelayed(() -> {
+                                createLayout(scrambler);
+                            },100);
                             dialog.dismiss();
                         }
                     }
@@ -352,6 +366,14 @@ public class TimerFrag extends Fragment {
                         new InputFilter.LengthFilter(8)});
             }
         });
+
+        if(scramble.getText().equals("R' F R F2 U' F R2 U' F'")) {
+            scrambler.generate();
+            new Handler().postDelayed(() -> {
+                createLayout(scrambler);
+            },100);
+        }
+
         return view;
     }
 
@@ -382,6 +404,7 @@ public class TimerFrag extends Fragment {
         slideIn(last, 300, 2);
         slideIn(scramble, 300, 3);
         slideIn(navigation, 300, -2);
+        slideIn(cubeLayout, 300, -2);
     }
 
     private void slideAllUp() {
@@ -390,6 +413,7 @@ public class TimerFrag extends Fragment {
         slideUp(last, 300, 2);
         slideUp(scramble, 300, 3);
         slideUp(navigation, 300, -2);
+        slideUp(cubeLayout, 300, -2);
     }
 
     @SuppressLint("DefaultLocale")
@@ -538,5 +562,89 @@ public class TimerFrag extends Fragment {
             return result;
         }
         return finalResult;
+    }
+
+    private void createLayout(Scramble scrambler) {
+
+        char[] faceU = scrambler.faceU1;
+        char[] faceU2 = scrambler.faceU2;
+        char[] faceU3 = scrambler.faceU3;
+        char[] faceR = scrambler.faceR1;
+        char[] faceR2 = scrambler.faceR2;
+        char[] faceR3 = scrambler.faceR3;
+        char[] faceF = scrambler.faceF1;
+        char[] faceF2 = scrambler.faceF2;
+        char[] faceF3 = scrambler.faceF3;
+        //Toast.makeText(getActivity(), Arrays.toString(faceF), Toast.LENGTH_SHORT).show();
+        int color;
+
+        if(faceF == null) return;
+        View stickerU1 = requireView().findViewById(R.id.U1);
+        View stickerU2 = requireView().findViewById(R.id.U2);
+        View stickerU3 = requireView().findViewById(R.id.U3);
+        View stickerU4 = requireView().findViewById(R.id.U4);
+        View[] Uface = new View[]{stickerU1, stickerU2, stickerU3, stickerU4};
+        View stickerR1 = requireView().findViewById(R.id.R1);
+        View stickerR2 = requireView().findViewById(R.id.R2);
+        View stickerR3 = requireView().findViewById(R.id.R3);
+        View stickerR4 = requireView().findViewById(R.id.R4);
+        View[] Rface = new View[]{stickerR1, stickerR2, stickerR3, stickerR4};
+        View stickerF1 = requireView().findViewById(R.id.F1);
+        View stickerF2 = requireView().findViewById(R.id.F2);
+        View stickerF3 = requireView().findViewById(R.id.F3);
+        View stickerF4 = requireView().findViewById(R.id.F4);
+        View[] Fface = new View[]{stickerF1, stickerF2, stickerF3, stickerF4};
+        View stickerD1 = requireView().findViewById(R.id.D1);
+        View stickerD2 = requireView().findViewById(R.id.D2);
+        View stickerD4 = requireView().findViewById(R.id.D4);
+        View stickerB1 = requireView().findViewById(R.id.B1);
+        View stickerB2 = requireView().findViewById(R.id.B2);
+        View stickerB4 = requireView().findViewById(R.id.B4);
+        View stickerL1 = requireView().findViewById(R.id.L1);
+        View stickerL2 = requireView().findViewById(R.id.L2);
+        View stickerL4 = requireView().findViewById(R.id.L4);
+
+        View[] U2face = new View[]{stickerF1, stickerL1, stickerB4, stickerR2};
+        View[] U3face = new View[]{stickerF4, stickerL2, stickerB1, stickerR1};
+        View[] F2face = new View[]{stickerU1, stickerR4, stickerD2, stickerL1};
+        View[] F3face = new View[]{stickerU4, stickerR1, stickerD1, stickerL4};
+        View[] R2face = new View[]{stickerU1, stickerB1, stickerD4, stickerF2};
+        View[] R3face = new View[]{stickerU4, stickerB2, stickerD1, stickerF1};
+
+
+
+        for(int i = 0 ; i<4 ; i++) {
+            color = whichColor(faceU[i]);
+            Uface[i].setBackgroundColor(color);
+            color = whichColor(faceR[i]);
+            Rface[i].setBackgroundColor(color);
+            color = whichColor(faceF[i]);
+            Fface[i].setBackgroundColor(color);
+            color = whichColor(faceU2[i]);
+            U2face[i].setBackgroundColor(color);
+            color = whichColor(faceU3[i]);
+            U3face[i].setBackgroundColor(color);
+            color = whichColor(faceF2[i]);
+            F2face[i].setBackgroundColor(color);
+            color = whichColor(faceF3[i]);
+            F3face[i].setBackgroundColor(color);
+            color = whichColor(faceR2[i]);
+            R2face[i].setBackgroundColor(color);
+            color = whichColor(faceR3[i]);
+            R3face[i].setBackgroundColor(color);
+
+        }
+
+
+
+    }
+
+    private int whichColor(char colorLetter) {
+        if(colorLetter == 'W') return Color.WHITE;
+        if(colorLetter == 'G') return Color.GREEN;
+        if(colorLetter == 'R') return Color.RED;
+        if(colorLetter == 'Y') return Color.YELLOW;
+        if(colorLetter == 'O') return 0xFFFF9800; //orange
+        else return Color.BLUE;
     }
 }

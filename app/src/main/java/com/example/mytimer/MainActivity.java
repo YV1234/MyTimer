@@ -1,6 +1,9 @@
 package com.example.mytimer;
 import android.annotation.SuppressLint;
 import android.os.Bundle;
+import android.widget.TextView;
+import android.widget.Toast;
+
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -11,7 +14,10 @@ import androidx.fragment.app.FragmentTransaction;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
+import java.util.Arrays;
+
 public class MainActivity extends AppCompatActivity {
+    private boolean gennedFirst = false;
     private Fragment currentFragment;
     private BottomNavigationView navigation;
 
@@ -58,6 +64,8 @@ public class MainActivity extends AppCompatActivity {
                 currentFragment = selectedFragment;
                 return true;
             }
+
+
 
             return false;
         });

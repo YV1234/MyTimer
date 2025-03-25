@@ -1,5 +1,7 @@
 package com.example.mytimer;
 
+import android.util.Log;
+
 import java.util.*;
 public class Scramble {
     ScrambleListener scrambleListener;
@@ -61,12 +63,15 @@ public class Scramble {
                     amt = 1;
                 }
 
-                if(scramMoves[i].contains("U")) {
-                    moveU(amt);
-                } else if(scramMoves[i].contains("R")) {
-                    moveR(amt);
-                } else {
-                    moveF(amt);
+
+                for(int j = 0; j < amt ; j++) {
+                    if (scramMoves[i].contains("U")) {
+                        moveU();
+                    } else if (scramMoves[i].contains("R")) {
+                        moveR();
+                    } else {
+                        moveF();
+                    }
                 }
             }
 
@@ -78,16 +83,7 @@ public class Scramble {
         });generator.start();
     }
 
-    public void getLayout() {
-        if(scrambleListener != null) {
-            scrambleListener.onCreateLayout(this.faceU1);
-        }
-    }
-
-    public void moveU(int amt) {
-        if(amt == 0) {
-            return;
-        }
+    public void moveU() {
 
         char backup1 = faceU1[3];
         char backup2 = faceU2[3];
@@ -115,15 +111,9 @@ public class Scramble {
         faceR1[1] = faceU2[3];
         faceR2[1] = faceU3[2];
         faceR3[0] = faceU1[3];
-
-        moveU(amt-1);
-
     }
 
-    public void moveR(int amt) {
-        if(amt == 0) {
-            return;
-        }
+    public void moveR() {
 
         char backup1 = faceR1[3];
         char backup2 = faceR2[3];
@@ -151,14 +141,9 @@ public class Scramble {
         faceF1[1] = faceR2[3];
         faceF2[0] = faceR2[0];
         faceF3[1] = faceR1[0];
-
-        moveR(amt-1);
     }
 
-    public void moveF(int amt) {
-        if(amt == 0) {
-            return;
-        }
+    public void moveF() {
 
         char backup1 = faceF1[3];
         char backup2 = faceF2[3];
@@ -186,8 +171,6 @@ public class Scramble {
         faceR1[3] = faceF2[1];
         faceR2[3] = faceF1[1];
         faceR3[2] = faceF3[2];
-
-        moveF(amt-1);
     }
 
     public void checkScram(String scramble) {
