@@ -76,6 +76,13 @@ public class TimerFrag extends Fragment {
         hideAll(true);
         hideImageButton(abort, true);
 
+//        for (int i = 0; i < cubeLayout.getChildCount(); i++) {
+//            View sticker = cubeLayout.getChildAt(i);
+//            GridLayout.LayoutParams params = (GridLayout.LayoutParams) sticker.getLayoutParams();
+//            params.setMargins(5, 5, 5, 5);
+//            sticker.setLayoutParams(params);
+//        }
+
 
 
         screen.setOnTouchListener(new View.OnTouchListener() {

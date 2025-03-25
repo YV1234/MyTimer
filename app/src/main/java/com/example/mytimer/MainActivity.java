@@ -17,7 +17,6 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 import java.util.Arrays;
 
 public class MainActivity extends AppCompatActivity {
-    private boolean gennedFirst = false;
     private Fragment currentFragment;
     private BottomNavigationView navigation;
 
