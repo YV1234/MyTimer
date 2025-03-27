@@ -46,6 +46,7 @@ public class TimerFrag extends Fragment {
     private StopWatch stopWatch;
     private String currentT = "0.00";
     private String saveTime;
+    private String currentScr;
     private boolean isTimerTouched = false;
 
     private GridLayout cubeLayout;
@@ -72,6 +73,7 @@ public class TimerFrag extends Fragment {
         scramble = view.findViewById(R.id.scramble);
         cubeLayout = view.findViewById(R.id.cubeLayout);
         button.setText(currentT);
+        DBHandler db = new DBHandler(getContext());
 
         hideAll(true);
         hideImageButton(abort, true);
@@ -97,6 +99,10 @@ public class TimerFrag extends Fragment {
                     slideAllIn();
                     disableButton(button, 300);
                     showAll(false, 300);
+                    new Handler().postDelayed(() -> {
+                        db.addSolve(currentScr, currentT, false, false);
+                        Toast.makeText(getContext() ,db.getSolve(currentScr), Toast.LENGTH_SHORT).show();
+                    }, 100);
                 }
                 return false;
             }
@@ -141,6 +147,7 @@ public class TimerFrag extends Fragment {
         scrambler.setScrambleListener(new ScrambleListener() {
             @Override
             public void onGenScramble(String newScramble) {
+                currentScr = (String) scramble.getText();
                 scramble.setText(newScramble);
             }
         });
@@ -153,8 +160,9 @@ public class TimerFrag extends Fragment {
                 running[0] = !running[0];
                 if(running[0]) {
                     stopWatch.start();
+                    disableImageButton(add, 100);
                     requireActivity().getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-                    bigTime(button, 70, 90, 300);
+                    bigTime(button, 70,90, 300);
                     slideAllUp();
                     hideImageButton(abort, false);
                     hideAll(false);
@@ -169,6 +177,11 @@ public class TimerFrag extends Fragment {
                     slideAllIn();
                     showAll(false, 300);
                     disableButton(button, 300);
+                    new Handler().postDelayed(() -> {
+                        db.addSolve(currentScr, currentT, false, false);
+                        Toast.makeText(getContext() ,db.getSolve(currentScr), Toast.LENGTH_SHORT).show();
+                    }, 100);
+
                 }
 
             }
@@ -238,6 +251,7 @@ public class TimerFrag extends Fragment {
         add.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                disableButton(button, 100);
                 final boolean[] isPlus = {false};
                 final boolean[] isDnf = {false};
                 LayoutInflater inflater = getLayoutInflater();
@@ -337,6 +351,8 @@ public class TimerFrag extends Fragment {
                                 createLayout(scrambler);
                             },100);
                             dialog.dismiss();
+                            db.addSolve(currentScr, (String) button.getText(), isDnf[0], isPlus[0]);
+                            Toast.makeText(getContext() ,db.getSolve(currentScr), Toast.LENGTH_SHORT).show();
                         }
                     }
                 });
@@ -452,6 +468,14 @@ public class TimerFrag extends Fragment {
         }, duration);
     }
 
+    private void disableImageButton(ImageButton button, int duration) {
+        button.setEnabled(false);
+        button.setClickable(false);
+        new Handler().postDelayed(() -> {
+            button.setEnabled(true);
+            button.setClickable(true);
+        }, duration);
+    }
     private void hideImageButton(ImageButton button, boolean now) {
         if(button.getAlpha() == 0f) {
             return;
