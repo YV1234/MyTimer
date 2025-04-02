@@ -34,6 +34,7 @@ public class TimerFrag extends Fragment {
     private AlertDialog.Builder builder;
     private BottomNavigationView navigation;
     private Button button;
+    private TextView averages;
     private ImageButton add;
     private ImageButton next;
     private ImageButton last;
@@ -55,7 +56,7 @@ public class TimerFrag extends Fragment {
         // require a empty public constructor
     }
 
-    @SuppressLint({"MissingInflatedId", "ClickableViewAccessibility"})
+    @SuppressLint({"MissingInflatedId", "ClickableViewAccessibility", "SetTextI18n"})
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view =  inflater.inflate(R.layout.timer_frag, container, false);
@@ -72,11 +73,16 @@ public class TimerFrag extends Fragment {
         builder = new AlertDialog.Builder(requireActivity());
         scramble = view.findViewById(R.id.scramble);
         cubeLayout = view.findViewById(R.id.cubeLayout);
+        averages = view.findViewById(R.id.averages);
         button.setText(currentT);
         DBHandler db = new DBHandler(getContext());
 
         hideAll(true);
         hideImageButton(abort, true);
+        averages.setText("Ao5: " + db.getAverageOfNum(5) + "\n" +
+                "Ao12: " + db.getAverageOfNum(12) + "\n" +
+                "Ao50: " + db.getAverageOfNum(50) + "\n" +
+                "Ao100: " + db.getAverageOfNum(100));
 
 //        for (int i = 0; i < cubeLayout.getChildCount(); i++) {
 //            View sticker = cubeLayout.getChildAt(i);
@@ -88,7 +94,7 @@ public class TimerFrag extends Fragment {
 
 
         screen.setOnTouchListener(new View.OnTouchListener() {
-            @SuppressLint("ClickableViewAccessibility")
+            @SuppressLint({"ClickableViewAccessibility", "SetTextI18n"})
             @Override
             public boolean onTouch(View v, MotionEvent event) {
                 if(running[0] && !button.isPressed()) {
@@ -101,8 +107,11 @@ public class TimerFrag extends Fragment {
                     showAll(false, 300);
                     new Handler().postDelayed(() -> {
                         db.addSolve(currentScr, currentT, false, false);
-                        Toast.makeText(getContext() ,db.getSolve(currentScr), Toast.LENGTH_SHORT).show();
                     }, 100);
+                    averages.setText("Ao5: " + db.getAverageOfNum(5) + "\n" +
+                            "Ao12: " + db.getAverageOfNum(12) + "\n" +
+                            "Ao50: " + db.getAverageOfNum(50) + "\n" +
+                            "Ao100: " + db.getAverageOfNum(100));
                 }
                 return false;
             }
@@ -155,6 +164,7 @@ public class TimerFrag extends Fragment {
 
 
         button.setOnClickListener(new View.OnClickListener() {
+            @SuppressLint("SetTextI18n")
             @Override
             public void onClick(View v) {
                 running[0] = !running[0];
@@ -179,8 +189,11 @@ public class TimerFrag extends Fragment {
                     disableButton(button, 300);
                     new Handler().postDelayed(() -> {
                         db.addSolve(currentScr, currentT, false, false);
-                        Toast.makeText(getContext() ,db.getSolve(currentScr), Toast.LENGTH_SHORT).show();
                     }, 100);
+                    averages.setText("Ao5: " + db.getAverageOfNum(5) + "\n" +
+                            "Ao12: " + db.getAverageOfNum(12) + "\n" +
+                            "Ao50: " + db.getAverageOfNum(50) + "\n" +
+                            "Ao100: " + db.getAverageOfNum(100));
 
                 }
 
@@ -352,7 +365,10 @@ public class TimerFrag extends Fragment {
                             },100);
                             dialog.dismiss();
                             db.addSolve(currentScr, (String) button.getText(), isDnf[0], isPlus[0]);
-                            Toast.makeText(getContext() ,db.getSolve(currentScr), Toast.LENGTH_SHORT).show();
+                            averages.setText("Ao5: " + db.getAverageOfNum(5) + "\n" +
+                                            "Ao12: " + db.getAverageOfNum(12) + "\n" +
+                                            "Ao50: " + db.getAverageOfNum(50) + "\n" +
+                                            "Ao100: " + db.getAverageOfNum(100));
                         }
                     }
                 });
@@ -428,6 +444,7 @@ public class TimerFrag extends Fragment {
         slideIn(scramble, 300, 3);
         slideIn(navigation, 300, -2);
         slideIn(cubeLayout, 300, -2);
+        slideIn(averages, 300, -3);
     }
 
     private void slideAllUp() {
@@ -437,6 +454,7 @@ public class TimerFrag extends Fragment {
         slideUp(scramble, 300, 3);
         slideUp(navigation, 300, -2);
         slideUp(cubeLayout, 300, -2);
+        slideUp(averages, 300, -3);
     }
 
     @SuppressLint("DefaultLocale")

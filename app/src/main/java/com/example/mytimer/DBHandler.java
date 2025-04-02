@@ -110,22 +110,156 @@ public class DBHandler extends SQLiteOpenHelper {
         return result;
     }
 
-    @SuppressLint("Range")
-    public String getLastSolve() {
+    @SuppressLint({"Range", "DefaultLocale"})
+    public String getAverageOfNum(int num) {
         SQLiteDatabase db = this.getReadableDatabase();
-        Cursor cursor = db.rawQuery("SELECT * FROM solves ORDER BY id DESC LIMIT 1", null);
-        String result = null;
+        Cursor cursor = db.rawQuery("SELECT * FROM solves ORDER BY id DESC LIMIT " + num, null);
+        String result;
+        String minutes;
+        String seconds;
+        String millie;
+        String pureResult;
+        int amtOfSeconds;
+        float sum = 0;
+        int j;
+        String[] times = new String[num];
 
         if(cursor.moveToFirst()) {
-            result = cursor.getString(cursor.getColumnIndex(SCR_COL));
+            result = cursor.getString(cursor.getColumnIndex(TIME_COL));
+        } else {
+            cursor.close();
+            db.close();
+            return "DNF";
         }
 
-        return result;
+        for(int i = 0 ; i < num ; i++) {
+            j = 0;
+            amtOfSeconds = 0;
+            seconds = "";
+            minutes = "";
+            millie = "";
+
+            if(result.contains("DNF")) {
+                times[i] = "DNF";
+                continue;
+            }
+
+            if(result.contains(" +")) {
+                result = result.replace(" +", "");
+            }
+            if(result.contains(":")) {
+                while(result.charAt(j) != ':') {
+                    minutes += result.charAt(j);
+                    j++;
+                }
+                j++;
+            }
+
+            while(result.charAt(j) != '.') {
+                seconds += result.charAt(j);
+                j++;
+            }
+            j++;
+
+            while(j != result.length()) {
+                millie += result.charAt(j);
+                j++;
+            }
+
+            if(!minutes.isBlank()) {
+                amtOfSeconds += Integer.parseInt(minutes)*60;
+            }
+
+            amtOfSeconds += Integer.parseInt(seconds);
+            pureResult = amtOfSeconds + "." + millie;
+            times[i] = pureResult;
+            sum += Float.parseFloat(pureResult);
+            if(cursor.moveToPosition(i+1)) {
+                result = cursor.getString(cursor.getColumnIndex(TIME_COL));
+            } else if(i != num-1) {
+                return "DNF";
+            }
+        }
+
+        cursor.close();
+        db.close();
+
+        float average = calcAvgOfNum(times);
+        if(average > 60) {
+            return fixTime(average);
+        }
+
+        return String.format("%.2f", average);
     }
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         // this method is called to check if the table exists already.
         db.execSQL("DROP TABLE IF EXISTS " + TABLE_NAME);
         onCreate(db);
+    }
+
+
+    private String fixTime(float seconds) {
+        String text;
+        int minutes;
+
+        if(seconds >= 60) {
+            minutes = (int) (seconds/60);
+            seconds -= minutes*60;
+            text = Integer.toString(minutes) + ':';
+            if(seconds < 10) {
+                text += '0';
+            }
+            text += String.format("%.2f", seconds);
+
+        } else {
+            text = String.format("%.2f", seconds);
+        }
+
+        return text;
+    }
+
+    private float calcAvgOfNum(String[] times) {
+        int dnfLimit = 2;
+        int amtOfDnfs = 0;
+        float smallest = Integer.MAX_VALUE;
+        float biggest = Integer.MIN_VALUE;
+        float sum = 0;
+
+        if(times.length == 100) {
+            dnfLimit = 10;
+        } else if (times.length == 50) {
+            dnfLimit = 5;
+        }
+
+        for(int i = 0 ; i < times.length ; i++) {
+            if(times[i].equals("DNF")) {
+                amtOfDnfs += 1;
+                biggest = Integer.MAX_VALUE;
+                if(amtOfDnfs == dnfLimit) {
+                    return -1;
+                }
+            }
+
+            if(Float.parseFloat(times[i]) < smallest) {
+                smallest = Float.parseFloat(times[i]);
+            }
+
+            if(Float.parseFloat(times[i]) > biggest) {
+                biggest = Float.parseFloat(times[i]);
+            }
+
+            sum += Float.parseFloat(times[i]);
+        }
+
+        sum -= smallest;
+        if(biggest != Integer.MAX_VALUE) {
+            sum -= biggest;
+        }
+
+        float average = sum/(times.length-2);
+
+
+        return average;
     }
 }
