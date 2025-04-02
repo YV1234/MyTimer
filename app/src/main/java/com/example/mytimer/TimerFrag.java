@@ -23,6 +23,8 @@ import android.view.WindowManager;
 import android.widget.Toast;
 
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
+
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import java.util.Arrays;
@@ -48,6 +50,7 @@ public class TimerFrag extends Fragment {
     private String currentT = "0.00";
     private String saveTime;
     private String currentScr;
+    private SharedViewModel viewModel;
     private boolean isTimerTouched = false;
 
     private GridLayout cubeLayout;
@@ -75,6 +78,7 @@ public class TimerFrag extends Fragment {
         cubeLayout = view.findViewById(R.id.cubeLayout);
         averages = view.findViewById(R.id.averages);
         button.setText(currentT);
+        viewModel = new ViewModelProvider(requireActivity()).get(SharedViewModel.class);
         DBHandler db = new DBHandler(getContext());
 
         hideAll(true);
@@ -108,10 +112,13 @@ public class TimerFrag extends Fragment {
                     new Handler().postDelayed(() -> {
                         db.addSolve(currentScr, currentT, false, false);
                     }, 100);
-                    averages.setText("Ao5: " + db.getAverageOfNum(5) + "\n" +
-                            "Ao12: " + db.getAverageOfNum(12) + "\n" +
-                            "Ao50: " + db.getAverageOfNum(50) + "\n" +
-                            "Ao100: " + db.getAverageOfNum(100));
+                    new Handler().postDelayed(() -> {
+                        averages.setText("Ao5: " + db.getAverageOfNum(5) + "\n" +
+                                "Ao12: " + db.getAverageOfNum(12) + "\n" +
+                                "Ao50: " + db.getAverageOfNum(50) + "\n" +
+                                "Ao100: " + db.getAverageOfNum(100));
+                    }, 100);
+
                 }
                 return false;
             }
@@ -157,6 +164,8 @@ public class TimerFrag extends Fragment {
             @Override
             public void onGenScramble(String newScramble) {
                 currentScr = (String) scramble.getText();
+                viewModel.setLastScramble(currentScr);
+                viewModel.setScramble(newScramble);
                 scramble.setText(newScramble);
             }
         });
@@ -190,10 +199,12 @@ public class TimerFrag extends Fragment {
                     new Handler().postDelayed(() -> {
                         db.addSolve(currentScr, currentT, false, false);
                     }, 100);
-                    averages.setText("Ao5: " + db.getAverageOfNum(5) + "\n" +
-                            "Ao12: " + db.getAverageOfNum(12) + "\n" +
-                            "Ao50: " + db.getAverageOfNum(50) + "\n" +
-                            "Ao100: " + db.getAverageOfNum(100));
+                    new Handler().postDelayed(() -> {
+                        averages.setText("Ao5: " + db.getAverageOfNum(5) + "\n" +
+                                "Ao12: " + db.getAverageOfNum(12) + "\n" +
+                                "Ao50: " + db.getAverageOfNum(50) + "\n" +
+                                "Ao100: " + db.getAverageOfNum(100));
+                    }, 100);
 
                 }
 
@@ -203,10 +214,30 @@ public class TimerFrag extends Fragment {
         next.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                disableImageButton(last, 10);
+                if(scramble.getText().equals(viewModel.getLastScramble().getValue())) {
+                    String updateScr = viewModel.getScramble().getValue();
+                    scramble.setText(updateScr);
+                    return;
+                }
                 scrambler.generate();
                 new Handler().postDelayed(() -> {
                     createLayout(scrambler);
                 },100);
+            }
+        });
+
+        last.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                disableImageButton(next, 10);
+                String updateScr = viewModel.getLastScramble().getValue();
+
+                if(updateScr.equals("R' F R F2 U' F R2 U' F'")) {
+                    return;
+                }
+
+                scramble.setText(updateScr);
             }
         });
 
@@ -228,6 +259,13 @@ public class TimerFrag extends Fragment {
                             break;
                         }
                     }
+                    db.updateLastSolveTime(1, 0, (String) button.getText());
+                    new Handler().postDelayed(() -> {
+                        averages.setText("Ao5: " + db.getAverageOfNum(5) + "\n" +
+                                "Ao12: " + db.getAverageOfNum(12) + "\n" +
+                                "Ao50: " + db.getAverageOfNum(50) + "\n" +
+                                "Ao100: " + db.getAverageOfNum(100));
+                    }, 100);
                 }
             }
         });
@@ -240,6 +278,14 @@ public class TimerFrag extends Fragment {
                 if(!button.isPressed()) button.setText(currentT);
                 hideAll(true);
                 showImageButton(abort, true, 0);
+
+                db.updateLastSolveTime(0, 1, (String) button.getText());
+                new Handler().postDelayed(() -> {
+                    averages.setText("Ao5: " + db.getAverageOfNum(5) + "\n" +
+                            "Ao12: " + db.getAverageOfNum(12) + "\n" +
+                            "Ao50: " + db.getAverageOfNum(50) + "\n" +
+                            "Ao100: " + db.getAverageOfNum(100));
+                }, 100);
             }
         });
 
@@ -256,6 +302,14 @@ public class TimerFrag extends Fragment {
                 if(!button.isPressed()) button.setText(currentT);
                 hideImageButton(abort, true);
                 showAll(true, 0);
+
+                db.updateLastSolveTime(0, 0, currentT);
+                new Handler().postDelayed(() -> {
+                    averages.setText("Ao5: " + db.getAverageOfNum(5) + "\n" +
+                            "Ao12: " + db.getAverageOfNum(12) + "\n" +
+                            "Ao50: " + db.getAverageOfNum(50) + "\n" +
+                            "Ao100: " + db.getAverageOfNum(100));
+                }, 100);
             }
         });
 
@@ -365,10 +419,12 @@ public class TimerFrag extends Fragment {
                             },100);
                             dialog.dismiss();
                             db.addSolve(currentScr, (String) button.getText(), isDnf[0], isPlus[0]);
-                            averages.setText("Ao5: " + db.getAverageOfNum(5) + "\n" +
-                                            "Ao12: " + db.getAverageOfNum(12) + "\n" +
-                                            "Ao50: " + db.getAverageOfNum(50) + "\n" +
-                                            "Ao100: " + db.getAverageOfNum(100));
+                            new Handler().postDelayed(() -> {
+                                averages.setText("Ao5: " + db.getAverageOfNum(5) + "\n" +
+                                        "Ao12: " + db.getAverageOfNum(12) + "\n" +
+                                        "Ao50: " + db.getAverageOfNum(50) + "\n" +
+                                        "Ao100: " + db.getAverageOfNum(100));
+                            }, 100);
                         }
                     }
                 });

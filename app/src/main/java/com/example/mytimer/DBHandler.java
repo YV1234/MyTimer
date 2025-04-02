@@ -110,6 +110,50 @@ public class DBHandler extends SQLiteOpenHelper {
         return result;
     }
 
+    @SuppressLint("Range")
+    public String getLastScramble() {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        Cursor cursor = db.rawQuery("SELECT * FROM solves ORDER BY id DESC LIMIT 1 ", null);
+        String result;
+
+        if(cursor.moveToFirst()) {
+            result = cursor.getString(cursor.getColumnIndex(SCR_COL));
+        } else {
+            cursor.close();
+            db.close();
+            return "DNF";
+        }
+
+        return result;
+
+    }
+
+
+    @SuppressLint("Range")
+    public void updateLastSolveTime(int isPlus, int isDnf, String newTime) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        Cursor cursor = db.rawQuery("SELECT * FROM solves ORDER BY id DESC LIMIT 1 ", null);
+        String result;
+
+        values.put(DNF_COL, isDnf);
+        values.put(PLUS2_COL, isPlus);
+        values.put(TIME_COL, newTime);
+
+        if(cursor.moveToFirst()) {
+            result = cursor.getString(cursor.getColumnIndex(ID_COL));
+        } else {
+            cursor.close();
+            db.close();
+            return;
+        }
+
+        db.update(TABLE_NAME, values, "id = ?", new String[]{result});
+
+
+    }
+
     @SuppressLint({"Range", "DefaultLocale"})
     public String getAverageOfNum(int num) {
         SQLiteDatabase db = this.getReadableDatabase();

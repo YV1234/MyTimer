@@ -20,6 +20,8 @@ public class MainActivity extends AppCompatActivity {
     private Fragment currentFragment;
     private BottomNavigationView navigation;
 
+    public String scrambleNow;
+
     @SuppressLint({"ClickableViewAccessibility", "WrongViewCast", "NonConstantResourceId"})
     @Override
     protected void onCreate(Bundle savedInstanceState) {
