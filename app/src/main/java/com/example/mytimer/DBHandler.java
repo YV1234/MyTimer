@@ -150,10 +150,29 @@ public class DBHandler extends SQLiteOpenHelper {
         }
 
         db.update(TABLE_NAME, values, "id = ?", new String[]{result});
-
-
+        db.close();
+        cursor.close();
     }
 
+    @SuppressLint("Range")
+    public void deleteLastSolve() {
+        SQLiteDatabase db = this.getWritableDatabase();
+        Cursor cursor = db.rawQuery("SELECT * FROM solves ORDER BY id DESC LIMIT 1 ", null);
+        String result;
+
+        if(cursor.moveToFirst()) {
+            result = cursor.getString(cursor.getColumnIndex(ID_COL));
+        } else {
+            cursor.close();
+            db.close();
+            return;
+        }
+
+        db.delete(TABLE_NAME, "id = ?", new String[]{result});
+        db.close();
+        cursor.close();
+
+    }
     @SuppressLint({"Range", "DefaultLocale"})
     public String getAverageOfNum(int num) {
         SQLiteDatabase db = this.getReadableDatabase();

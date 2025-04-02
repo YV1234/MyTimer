@@ -18,7 +18,7 @@ public class Scramble {
     public void setScrambleListener(ScrambleListener scrambleListener) {
         this.scrambleListener = scrambleListener;
     }
-    public void generate() {
+    public void generate(String existingScramble) {
         Thread generator = new Thread(()-> {
             int amtMoves = 1;
             int amt = 1;
@@ -29,11 +29,18 @@ public class Scramble {
             String[] moves = {"R", "F", "U"};
             String[] scramMoves = new String[11];
             String[] modifiers = {"", "'", "2"};
+            boolean isExist = existingScramble.equals("no");
+
+
             move = moves[random.nextInt(moves.length)] + modifiers[random.nextInt(modifiers.length)];
             lastMove = move;
             scramble = move + " ";
             scramMoves[0] = move;
+
             while (amtMoves != 11) {
+                if(!isExist) {
+                    break;
+                }
                 move = moves[random.nextInt(moves.length)] + modifiers[random.nextInt(modifiers.length)];
                 if(lastMove.charAt(0) == (move.charAt(0))) {
                     continue;
@@ -42,6 +49,14 @@ public class Scramble {
                 scramble += move + " ";
                 scramMoves[amtMoves] = move;
                 amtMoves += 1;
+            }
+
+            if (!isExist) {
+                String[] existingMoves = existingScramble.split(" "); // Split into moves
+                for (int i = 0; i < existingMoves.length && i < scramMoves.length; i++) {
+                    scramMoves[i] = existingMoves[i];
+                }
+                scramble = existingScramble;
             }
 
             this.faceU1 = new char[]{'W', 'W', 'W', 'W'};
@@ -75,7 +90,7 @@ public class Scramble {
                 }
             }
 
-            if(scrambleListener != null) {
+            if(scrambleListener != null && isExist) {
                 scrambleListener.onGenScramble(scramble);
             }
 

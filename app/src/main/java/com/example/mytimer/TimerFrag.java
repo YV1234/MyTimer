@@ -185,7 +185,7 @@ public class TimerFrag extends Fragment {
                     slideAllUp();
                     hideImageButton(abort, false);
                     hideAll(false);
-                    scrambler.generate();
+                    scrambler.generate("no");
                     new Handler().postDelayed(() -> {
                         createLayout(scrambler);
                     },100);
@@ -218,9 +218,13 @@ public class TimerFrag extends Fragment {
                 if(scramble.getText().equals(viewModel.getLastScramble().getValue())) {
                     String updateScr = viewModel.getScramble().getValue();
                     scramble.setText(updateScr);
+                    scrambler.generate(updateScr);
+                    new Handler().postDelayed(() -> {
+                        createLayout(scrambler);
+                    },100);
                     return;
                 }
-                scrambler.generate();
+                scrambler.generate("no");
                 new Handler().postDelayed(() -> {
                     createLayout(scrambler);
                 },100);
@@ -238,6 +242,10 @@ public class TimerFrag extends Fragment {
                 }
 
                 scramble.setText(updateScr);
+                scrambler.generate(updateScr);
+                new Handler().postDelayed(() -> {
+                    createLayout(scrambler);
+                },100);
             }
         });
 
@@ -286,6 +294,56 @@ public class TimerFrag extends Fragment {
                             "Ao50: " + db.getAverageOfNum(50) + "\n" +
                             "Ao100: " + db.getAverageOfNum(100));
                 }, 100);
+            }
+        });
+
+        deleteSolve.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                View dialogView = inflater.inflate(R.layout.delete_solve_dialog, null);
+                AlertDialog.Builder builder = new AlertDialog.Builder(requireActivity());
+                builder.setView(dialogView);
+
+                AlertDialog dialog = builder.create();
+                dialog.show();
+                Objects.requireNonNull(dialog.getWindow()).setBackgroundDrawableResource(android.R.color.transparent);
+
+                float density = getResources().getDisplayMetrics().density;
+                int width = (int) (294 * density);  // Convert dp to px for width
+                int height = (int) (165 * density); // Convert dp to px for height
+
+                // Set the dialog size (in pixels)
+                dialog.getWindow().setLayout(width, height);
+                dialog.getWindow().getDecorView().clearFocus();
+
+                Button cancel = dialog.findViewById(R.id.cancel);
+                Button remove = dialog.findViewById(R.id.remove);
+
+                cancel.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        dialog.dismiss();
+                    }
+                });
+
+                remove.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        db.deleteLastSolve();
+                        button.setText("0.00");
+                        hideAll(true);
+
+                        new Handler().postDelayed(() -> {
+                            averages.setText("Ao5: " + db.getAverageOfNum(5) + "\n" +
+                                    "Ao12: " + db.getAverageOfNum(12) + "\n" +
+                                    "Ao50: " + db.getAverageOfNum(50) + "\n" +
+                                    "Ao100: " + db.getAverageOfNum(100));
+                        }, 100);
+
+                        dialog.dismiss();
+                    }
+                });
+
             }
         });
 
@@ -413,7 +471,7 @@ public class TimerFrag extends Fragment {
                                 hideAll(true);
                                 showImageButton(abort, true, 300);
                             }
-                            scrambler.generate();
+                            scrambler.generate("no");
                             new Handler().postDelayed(() -> {
                                 createLayout(scrambler);
                             },100);
@@ -463,7 +521,7 @@ public class TimerFrag extends Fragment {
         });
 
         if(scramble.getText().equals("R' F R F2 U' F R2 U' F'")) {
-            scrambler.generate();
+            scrambler.generate("no");
             new Handler().postDelayed(() -> {
                 createLayout(scrambler);
             },100);
