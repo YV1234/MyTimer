@@ -141,6 +141,11 @@ public class DBHandler extends SQLiteOpenHelper {
 
             if(result.contains("DNF")) {
                 times[i] = "DNF";
+                if(cursor.moveToPosition(i+1)) {
+                    result = cursor.getString(cursor.getColumnIndex(TIME_COL));
+                } else if(i != num-1) {
+                    return "DNF";
+                }
                 continue;
             }
 
@@ -185,6 +190,11 @@ public class DBHandler extends SQLiteOpenHelper {
         db.close();
 
         float average = calcAvgOfNum(times);
+
+        if(average == -1) {
+            return "DNF";
+        }
+
         if(average > 60) {
             return fixTime(average);
         }
@@ -219,6 +229,8 @@ public class DBHandler extends SQLiteOpenHelper {
         return text;
     }
 
+
+
     private float calcAvgOfNum(String[] times) {
         int dnfLimit = 2;
         int amtOfDnfs = 0;
@@ -233,12 +245,13 @@ public class DBHandler extends SQLiteOpenHelper {
         }
 
         for(int i = 0 ; i < times.length ; i++) {
-            if(times[i].equals("DNF")) {
+            if(times[i].contains("DNF")) {
                 amtOfDnfs += 1;
-                biggest = Integer.MAX_VALUE;
-                if(amtOfDnfs == dnfLimit) {
+                if(amtOfDnfs >= dnfLimit) {
                     return -1;
                 }
+                biggest = Integer.MAX_VALUE;
+                continue;
             }
 
             if(Float.parseFloat(times[i]) < smallest) {
