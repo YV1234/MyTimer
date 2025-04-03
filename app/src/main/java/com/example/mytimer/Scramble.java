@@ -46,7 +46,10 @@ public class Scramble {
                     continue;
                 }
                 lastMove = move;
-                scramble += move + " ";
+                scramble += move;
+                if(amtMoves != 10) {
+                    scramble += " ";
+                }
                 scramMoves[amtMoves] = move;
                 amtMoves += 1;
             }

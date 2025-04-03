@@ -81,6 +81,7 @@ public class TimerFrag extends Fragment {
         viewModel = new ViewModelProvider(requireActivity()).get(SharedViewModel.class);
         DBHandler db = new DBHandler(getContext());
 
+
         hideAll(true);
         hideImageButton(abort, true);
         averages.setText("Ao5: " + db.getAverageOfNum(5) + "\n" +
@@ -153,6 +154,7 @@ public class TimerFrag extends Fragment {
                 text = fixTime(seconds);
                 button.setText(text);
                 currentT = text;
+                viewModel.setLastTime(currentT);
             }
         });
 
@@ -260,7 +262,8 @@ public class TimerFrag extends Fragment {
                             text = fixEnteredTimeLive(text, true, false);
                             text = fixEnteredTimeFinal(text);
                             saveTime = text;
-                            currentT = text + " +";
+                            currentT = text + "+";
+                            viewModel.setLastTime(currentT);
                             if(!button.isPressed()) button.setText(currentT);
                             hideAll(true);
                             showImageButton(abort, true, 0);
@@ -283,6 +286,7 @@ public class TimerFrag extends Fragment {
             public void onClick(View v) {
                 saveTime = currentT;
                 currentT = "DNF";
+                viewModel.setLastTime(currentT);
                 if(!button.isPressed()) button.setText(currentT);
                 hideAll(true);
                 showImageButton(abort, true, 0);
@@ -357,6 +361,7 @@ public class TimerFrag extends Fragment {
                     saveTime = currentT;
                 }
 
+                viewModel.setLastTime(currentT);
                 if(!button.isPressed()) button.setText(currentT);
                 hideImageButton(abort, true);
                 showAll(true, 0);
@@ -459,11 +464,12 @@ public class TimerFrag extends Fragment {
                         result = fixEnteredTimeFinal(result);
                         saveTime = result;
                         if(!result.isEmpty() && !result.equals("DNF")) {
-                            if(isPlus[0]) result += " +";
+                            if(isPlus[0]) result += "+";
                             if(isDnf[0]) result = "DNF";
 
                             button.setText(result);
                             currentT = result;
+                            viewModel.setLastTime(currentT);
                             if(!isPlus[0] && !isDnf[0]) {
                                 hideImageButton(abort, true);
                                 showAll(true, 300);
@@ -521,10 +527,27 @@ public class TimerFrag extends Fragment {
         });
 
         if(scramble.getText().equals("R' F R F2 U' F R2 U' F'")) {
-            scrambler.generate("no");
-            new Handler().postDelayed(() -> {
-                createLayout(scrambler);
-            },100);
+            String existingScramble = viewModel.getScramble().getValue();
+            String lastTime = viewModel.getLastTime().getValue();
+            if(existingScramble == null) {
+                viewModel.setLastTime("0.00");
+                scrambler.generate("no");
+                new Handler().postDelayed(() -> {
+                    createLayout(scrambler);
+                },100);
+            } else {
+                currentT = lastTime;
+                currentScr = existingScramble;
+                button.setText(lastTime);
+                if(!lastTime.contains("+") && !lastTime.contains("DNF")) {
+                    showAll(true, 0);
+                }
+                scrambler.generate(existingScramble);
+                scramble.setText(existingScramble);
+                new Handler().postDelayed(() -> {
+                    createLayout(scrambler);
+                },20);
+            }
         }
 
         return view;

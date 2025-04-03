@@ -7,7 +7,8 @@ import androidx.lifecycle.ViewModel;
 public class SharedViewModel extends ViewModel {
     private final MutableLiveData<String> scramble = new MutableLiveData<>();
     private final MutableLiveData<String> lastScramble = new MutableLiveData<>();
-
+    private final MutableLiveData<String> lastTime = new MutableLiveData<>();
+    private final MutableLiveData<String> savedTime = new MutableLiveData<>();
     public void setScramble(String value) {
         scramble.postValue(value);
     }
@@ -23,4 +24,22 @@ public class SharedViewModel extends ViewModel {
     public LiveData<String> getLastScramble() {
         return lastScramble;
     }
+
+    public void setLastTime(String value) {
+        lastTime.postValue(value);
+    }
+
+    public LiveData<String> getLastTime() {
+        return lastTime;
+    }
+
+    public void setSavedTime(String value) {
+        savedTime.postValue(value);
+    }
+
+    public LiveData<String> getSavedTime() {
+        return savedTime;
+    }
+
+
 }
