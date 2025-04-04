@@ -335,6 +335,9 @@ public class TimerFrag extends Fragment {
                     public void onClick(View v) {
                         db.deleteLastSolve();
                         button.setText("0.00");
+                        viewModel.setLastTime("0.00");
+                        currentT = "0.00";
+                        saveTime = "0.00";
                         hideAll(true);
 
                         new Handler().postDelayed(() -> {
@@ -539,7 +542,7 @@ public class TimerFrag extends Fragment {
                 currentT = lastTime;
                 currentScr = existingScramble;
                 button.setText(lastTime);
-                if(!lastTime.contains("+") && !lastTime.contains("DNF")) {
+                if(!lastTime.contains("+") && !lastTime.contains("DNF") && !currentT.equals("0.00")) {
                     showAll(true, 0);
                 }
                 scrambler.generate(existingScramble);
