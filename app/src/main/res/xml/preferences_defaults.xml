@@ -1,0 +1,30 @@
+<preferences xmlns:android="http://schemas.android.com/apk/res/android">
+    <SwitchPreferenceCompat
+        android:key="inspection"
+        android:title="inspect"
+        android:defaultValue="false" />
+
+    <SwitchPreferenceCompat
+        android:key="showLayout"
+        android:title="layout"
+        android:defaultValue="true" />
+
+    <SwitchPreferenceCompat
+        android:key="mode"
+        android:title="mode"
+        android:defaultValue="true" />
+
+    <SwitchPreferenceCompat
+        android:key="is_first_time"
+        android:title="is_first_time"
+        android:defaultValue="false" />
+
+    <SeekBarPreference
+        android:key="sizeScram"
+        android:title="size"
+        android:defaultValue="26"
+        android:max="40"
+        android:min="12"
+        android:stepSize="2" />
+
+</preferences>

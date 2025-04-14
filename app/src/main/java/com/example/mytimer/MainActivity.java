@@ -1,6 +1,8 @@
 package com.example.mytimer;
 import android.annotation.SuppressLint;
+import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.preference.PreferenceManager;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -33,6 +35,19 @@ public class MainActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
+        SharedPreferences prefs = getSharedPreferences("app_preferences", MODE_PRIVATE);
+
+        if (!prefs.contains("is_first_time")) {
+
+            SharedPreferences.Editor editor = prefs.edit();
+            editor.putBoolean("inspection", false);
+            editor.putInt("sizeScram", 26);
+            editor.putBoolean("showLayout", true);
+            editor.putBoolean("mode", true);
+            editor.putBoolean("is_first_time", true);
+            editor.apply();
+        }
 
         if (savedInstanceState == null) {
             Fragment defaultFragment = new TimerFrag();

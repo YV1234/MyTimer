@@ -1,6 +1,8 @@
 package com.example.mytimer;
 import android.annotation.SuppressLint;
 import android.app.AlertDialog;
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
@@ -53,6 +55,8 @@ public class TimerFrag extends Fragment {
     private SharedViewModel viewModel;
     private boolean isTimerTouched = false;
 
+    private boolean typing;
+
     private GridLayout cubeLayout;
 
     public TimerFrag(){
@@ -80,7 +84,16 @@ public class TimerFrag extends Fragment {
         button.setText(currentT);
         viewModel = new ViewModelProvider(requireActivity()).get(SharedViewModel.class);
         DBHandler db = new DBHandler(getContext());
+        typing = false;
+        SharedPreferences prefs = getActivity().getSharedPreferences("app_preferences", Context.MODE_PRIVATE);
 
+        if(!prefs.getBoolean("showLayout", true)) {
+            cubeLayout.setVisibility(View.INVISIBLE);
+        }
+
+        if(!prefs.getBoolean("mode", true)) {
+            typing = true;
+        }
 
         hideAll(true);
         hideImageButton(abort, true);
@@ -102,7 +115,7 @@ public class TimerFrag extends Fragment {
             @SuppressLint({"ClickableViewAccessibility", "SetTextI18n"})
             @Override
             public boolean onTouch(View v, MotionEvent event) {
-                if(running[0] && !button.isPressed()) {
+                if(running[0] && !button.isPressed() && !typing) {
                     running[0] = false;
                     stopWatch.stop();
                     requireActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -128,6 +141,8 @@ public class TimerFrag extends Fragment {
             @SuppressLint("SetTextI18n")
             @Override
             public boolean onTouch(View v, MotionEvent event) {
+                if(typing) return false;
+
                 if(event.getAction() == MotionEvent.ACTION_DOWN) {
                     if(!running[0]) {
                         button.setTextColor(Color.YELLOW);
@@ -178,6 +193,10 @@ public class TimerFrag extends Fragment {
             @SuppressLint("SetTextI18n")
             @Override
             public void onClick(View v) {
+                if(typing) {
+                    add.performClick();
+                    return;
+                }
                 running[0] = !running[0];
                 if(running[0]) {
                     stopWatch.start();
