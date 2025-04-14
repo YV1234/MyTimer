@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -9,12 +10,34 @@
     tools:ignore="SpeakableTextPresentCheck">
 
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:text="SETTINGS"
-        android:textSize="75sp"
+    <Switch
+        android:id="@+id/switch1"
+        android:layout_width="172dp"
+        android:layout_height="145dp"
+        android:text="Inspection"
         android:textColor="@color/white"
-        android:gravity="center"
-        tools:ignore="HardcodedText" />
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:thumbTint="@color/blue"
+        android:trackTint="@color/blue"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.456"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.518" />
+
+    <Switch
+        android:id="@+id/switch2"
+        android:layout_width="172dp"
+        android:layout_height="145dp"
+        android:text="Layout"
+        android:textColor="@color/white"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:thumbTint="@color/blue"
+        android:trackTint="@color/blue"
+        tools:layout_editor_absoluteX="109dp"
+        tools:layout_editor_absoluteY="635dp" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>
