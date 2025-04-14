@@ -20,7 +20,7 @@
         android:gravity="center"
         android:text="R' F R F2 U' F R2 U' F'"
         android:textColor="#FFFFFF"
-        android:textSize="30sp"
+        android:textSize="27sp"
         android:visibility="visible"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
