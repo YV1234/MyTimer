@@ -8,7 +8,7 @@ public class SharedViewModel extends ViewModel {
     private final MutableLiveData<String> scramble = new MutableLiveData<>();
     private final MutableLiveData<String> lastScramble = new MutableLiveData<>();
     private final MutableLiveData<String> lastTime = new MutableLiveData<>();
-    private final MutableLiveData<String> savedTime = new MutableLiveData<>();
+    private final MutableLiveData<String> currentScramble = new MutableLiveData<>();
     public void setScramble(String value) {
         scramble.postValue(value);
     }
@@ -33,12 +33,12 @@ public class SharedViewModel extends ViewModel {
         return lastTime;
     }
 
-    public void setSavedTime(String value) {
-        savedTime.postValue(value);
+    public void setCurrentScramble(String value) {
+        currentScramble.postValue(value);
     }
 
-    public LiveData<String> getSavedTime() {
-        return savedTime;
+    public LiveData<String> getCurrentScramble() {
+        return currentScramble;
     }
 
 

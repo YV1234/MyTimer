@@ -186,6 +186,7 @@ public class TimerFrag extends Fragment {
                 viewModel.setLastScramble(currentScr);
                 viewModel.setScramble(newScramble);
                 scramble.setText(newScramble);
+                viewModel.setCurrentScramble(newScramble);
             }
         });
 
@@ -240,6 +241,7 @@ public class TimerFrag extends Fragment {
                 disableImageButton(last, 10);
                 if(scramble.getText().equals(viewModel.getLastScramble().getValue())) {
                     String updateScr = viewModel.getScramble().getValue();
+                    viewModel.setCurrentScramble(updateScr);
                     scramble.setText(updateScr);
                     scrambler.generate(updateScr);
                     new Handler().postDelayed(() -> {
@@ -247,6 +249,7 @@ public class TimerFrag extends Fragment {
                     },100);
                     return;
                 }
+
                 scrambler.generate("no");
                 new Handler().postDelayed(() -> {
                     createLayout(scrambler);
@@ -269,6 +272,8 @@ public class TimerFrag extends Fragment {
                 new Handler().postDelayed(() -> {
                     createLayout(scrambler);
                 },100);
+
+                viewModel.setCurrentScramble(updateScr);
             }
         });
 
@@ -561,7 +566,13 @@ public class TimerFrag extends Fragment {
                 },100);
             } else {
                 currentT = lastTime;
-                currentScr = existingScramble;
+                String lastScr = viewModel.getLastScramble().getValue();
+                String currentScramble = viewModel.getCurrentScramble().getValue();
+
+                if(lastScr.equals(currentScramble) && lastScr != null) {
+                    existingScramble = currentScramble;
+                }
+
                 button.setText(lastTime);
                 if(!lastTime.contains("+") && !lastTime.contains("DNF") && !currentT.equals("0.00")) {
                     showAll(true, 0);

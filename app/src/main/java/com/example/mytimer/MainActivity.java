@@ -22,9 +22,7 @@ public class MainActivity extends AppCompatActivity {
     private Fragment currentFragment;
     private BottomNavigationView navigation;
 
-    public String scrambleNow;
-
-    @SuppressLint({"ClickableViewAccessibility", "WrongViewCast", "NonConstantResourceId"})
+    @SuppressLint({"ClickableViewAccessibility", "WrongViewCast", "NonConstantResourceId", "MissingInflatedId"})
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -35,6 +33,7 @@ public class MainActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
 
         SharedPreferences prefs = getSharedPreferences("app_preferences", MODE_PRIVATE);
 
