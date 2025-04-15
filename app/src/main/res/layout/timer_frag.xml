@@ -14,10 +14,10 @@
     <TextView
         android:id="@+id/scramble"
         android:layout_width="361dp"
-        android:layout_height="80dp"
+        android:layout_height="100dp"
         android:layout_marginTop="100dp"
         android:elevation="100dp"
-        android:gravity="center"
+        android:gravity="center_horizontal"
         android:text="R' F R F2 U' F R2 U' F'"
         android:textColor="#FFFFFF"
         android:textSize="27sp"

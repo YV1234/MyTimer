@@ -9,9 +9,11 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.CompoundButton;
 import android.widget.SeekBar;
 import android.widget.Switch;
+import android.widget.TextView;
 import android.widget.Toast;
 import android.widget.ToggleButton;
 
@@ -21,14 +23,17 @@ public class Settings extends Fragment {
     private Switch inspectionTog;
     private Switch layoutTog;
     private SeekBar sizeScram;
+    private TextView sizeText;
     private ToggleButton modeButton;
+    private Button addOne;
+    private Button minusOne;
 
 
     public Settings(){
         // require a empty public constructor
     }
 
-    @SuppressLint({"MissingInflatedId", "ClickableViewAccessibility"})
+    @SuppressLint({"MissingInflatedId", "ClickableViewAccessibility", "SetTextI18n"})
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view =  inflater.inflate(R.layout.settings, container, false);
@@ -37,8 +42,16 @@ public class Settings extends Fragment {
         layoutTog = view.findViewById(R.id.layoutTog);
         sizeScram = view.findViewById(R.id.sizeBar);
         modeButton = view.findViewById(R.id.modeButton);
+        sizeText = view.findViewById(R.id.titleSize);
+        addOne = view.findViewById(R.id.addOne);
+        minusOne = view.findViewById(R.id.minusOne);
+
 
         SharedPreferences prefs = getActivity().getSharedPreferences("app_preferences", Context.MODE_PRIVATE);
+
+        sizeText.setText("Scramble Size: " + prefs.getInt("sizeScram", 26));
+        sizeScram.setProgress(prefs.getInt("sizeScram", 26));
+
         if(prefs.getBoolean("inspection", false)) {
             inspectionTog.setChecked(true);
             inspectionTog.setThumbTintList(ColorStateList.valueOf(Color.GREEN));
@@ -115,6 +128,52 @@ public class Settings extends Fragment {
         });
 
 
+        sizeScram.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                sizeText.setText("Scramble Size: " + sizeScram.getProgress());
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) {
+
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {
+                @SuppressLint("CommitPrefEdits") SharedPreferences.Editor editor = prefs.edit();
+                editor.putInt("sizeScram", sizeScram.getProgress());
+                editor.apply();
+            }
+        });
+
+
+        addOne.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                @SuppressLint("CommitPrefEdits") SharedPreferences.Editor editor = prefs.edit();
+                if(sizeScram.getProgress()<40) {
+                    editor.putInt("sizeScram", sizeScram.getProgress()+1);
+                    sizeScram.setProgress(sizeScram.getProgress()+1);
+                }
+
+                editor.apply();
+            }
+        });
+
+
+        minusOne.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                @SuppressLint("CommitPrefEdits") SharedPreferences.Editor editor = prefs.edit();
+                if(sizeScram.getProgress()>16) {
+                    editor.putInt("sizeScram", sizeScram.getProgress()-1);
+                    sizeScram.setProgress(sizeScram.getProgress()-1);
+                }
+
+                editor.apply();
+            }
+        });
 
         return view;
     }

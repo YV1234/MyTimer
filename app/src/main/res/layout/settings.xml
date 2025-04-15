@@ -102,8 +102,8 @@
         android:background="@drawable/borderforsettings"
         android:fontFamily="sans-serif-condensed-medium"
         android:gravity="center_horizontal"
-        android:padding="10dp"
-        android:text="Scramble Size"
+        android:padding="15dp"
+        android:text="Scramble Size: "
         android:textColor="@android:color/holo_blue_light"
         android:textSize="22sp"
         android:textStyle="bold"
@@ -112,19 +112,48 @@
         app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.671" />
+        app:layout_constraintVertical_bias="0.618" />
 
     <SeekBar
         android:id="@+id/sizeBar"
         android:layout_width="match_parent"
-        android:layout_height="32dp"
+        android:layout_height="29dp"
         android:background="@drawable/borderforsettings"
+        android:max="40"
+        android:min="16"
+        android:progressTint="@color/blue"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.723"  />
+        app:layout_constraintVertical_bias="0.662" />
+
+    <Button
+        android:id="@+id/minusOne"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:backgroundTint="@color/cyan"
+        android:text="-"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.05"
+        app:layout_constraintStart_toStartOf="@+id/titleSize"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.61" />
+
+    <Button
+        android:id="@+id/addOne"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:backgroundTint="@color/cyan"
+        android:text="+"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="@+id/titleSize"
+        app:layout_constraintHorizontal_bias="0.95"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.61" />
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

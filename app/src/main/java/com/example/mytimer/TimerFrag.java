@@ -95,6 +95,8 @@ public class TimerFrag extends Fragment {
             typing = true;
         }
 
+        scramble.setTextSize(prefs.getInt("sizeScram", 26));
+
         hideAll(true);
         hideImageButton(abort, true);
         averages.setText("Ao5: " + db.getAverageOfNum(5) + "\n" +
@@ -600,7 +602,7 @@ public class TimerFrag extends Fragment {
         slideIn(add, 300, 2);
         slideIn(next, 300, 2);
         slideIn(last, 300, 2);
-        slideIn(scramble, 300, 3);
+        slideIn(scramble, 300, 2);
         slideIn(navigation, 300, -2);
         slideIn(cubeLayout, 300, -2);
         slideIn(averages, 300, -3);
@@ -610,7 +612,7 @@ public class TimerFrag extends Fragment {
         slideUp(add, 300, 2);
         slideUp(next, 300, 2);
         slideUp(last, 300, 2);
-        slideUp(scramble, 300, 3);
+        slideUp(scramble, 300, 2);
         slideUp(navigation, 300, -2);
         slideUp(cubeLayout, 300, -2);
         slideUp(averages, 300, -3);
