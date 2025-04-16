@@ -29,6 +29,7 @@ public class StopWatch {
                         seconds += elapsedTime;
                         lastTime = currentTime;
                         Thread.sleep(10);
+                        if(!running) break;
                     } catch (InterruptedException e) {
                         throw new RuntimeException(e);
                     }
@@ -42,5 +43,8 @@ public class StopWatch {
 
     public void stop() {
         this.running = false;
+        if (watchListener != null) {
+            watchListener.onWatchStop();
+        }
     }
 }

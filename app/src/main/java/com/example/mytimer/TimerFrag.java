@@ -62,6 +62,7 @@ public class TimerFrag extends Fragment {
     private boolean inspectionFinished = false;
     private boolean isInspecting = false;
     private boolean isTiming = false;
+    private boolean updating = false;
     private GridLayout cubeLayout;
 
 
@@ -176,7 +177,7 @@ public class TimerFrag extends Fragment {
                     disableButton(button, 300);
                     showAll(false, 300);
                     new Handler().postDelayed(() -> {
-                        db.addSolve(currentScr, currentT, inspectionFinished, inspectionPlus);
+                        db.addSolve(currentScr, saveTime, inspectionFinished, inspectionPlus);
                     }, 100);
                     inspectionFinished = false;
                     inspectionPlus = false;
@@ -242,6 +243,11 @@ public class TimerFrag extends Fragment {
                 button.setText(text);
 
             }
+
+            @Override
+            public void onWatchStop() {
+
+            }
         });
 
 
@@ -257,8 +263,33 @@ public class TimerFrag extends Fragment {
                     text = String.valueOf((int) seconds);
                 }
 
+                if(updating) {
+                    updating = false;
+                    return;
+                }
+
                 button.setText(text);
                 currentT = text;
+                saveTime = text;
+                viewModel.setLastTime(currentT);
+
+            }
+
+            @Override
+            public void onWatchStop() {
+                if(inspectionFinished) {
+                    updating = true;
+                    saveTime = currentT;
+                    currentT = "DNF";
+                } else if(inspectionPlus) {
+                    updating = true;
+                    currentT = fixEnteredTimeLive(currentT, true, false);
+                    currentT = fixEnteredTimeFinal(currentT);
+                    saveTime = currentT;
+                    currentT += "+";
+                }
+
+                button.setText(currentT);
                 viewModel.setLastTime(currentT);
             }
         });
@@ -309,6 +340,9 @@ public class TimerFrag extends Fragment {
                     hideImageButton(abort, false);
                     hideAll(false);
                     scrambler.generate("no");
+
+
+
                     new Handler().postDelayed(() -> {
                         createLayout(scrambler);
                     },100);
@@ -318,17 +352,18 @@ public class TimerFrag extends Fragment {
                     requireActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                     bigTime(button, 90, 70, 300);
                     slideAllIn();
-                    showAll(false, 300);
+                    if(inspectionFinished || inspectionPlus) {
+                        showImageButton(abort, false, 300);
+                    } else {
+                        showAll(false, 300);
+                    }
                     disableButton(button, 300);
                     new Handler().postDelayed(() -> {
-                        db.addSolve(currentScr, currentT, inspectionFinished, inspectionPlus);
+                        db.addSolve(currentScr, saveTime, inspectionFinished, inspectionPlus);
                     }, 100);
 
-                    if(inspectionFinished) {
-                        button.setText("DNF");
-                    }
-                    inspectionFinished = false;
-                    inspectionPlus = false;
+
+
                     new Handler().postDelayed(() -> {
                         averages.setText("Ao5: " + db.getAverageOfNum(5, false) + "\n" +
                                 "Ao12: " + db.getAverageOfNum(12, false) + "\n" +
@@ -339,7 +374,8 @@ public class TimerFrag extends Fragment {
                                 "Best: " + db.getBestTime() +"\n" +
                                 "Count: " + db.getSolvesCount());
                     }, 100);
-
+                    inspectionFinished = false;
+                    inspectionPlus = false;
                 }
 
             }
@@ -406,7 +442,7 @@ public class TimerFrag extends Fragment {
                             break;
                         }
                     }
-                    db.updateLastSolveTime(1, 0, (String) button.getText());
+                    db.updateLastSolveTime(1, 0, saveTime);
                     new Handler().postDelayed(() -> {
                         averages.setText("Ao5: " + db.getAverageOfNum(5, false) + "\n" +
                                 "Ao12: " + db.getAverageOfNum(12, false) + "\n" +
@@ -431,7 +467,7 @@ public class TimerFrag extends Fragment {
                 hideAll(true);
                 showImageButton(abort, true, 0);
 
-                db.updateLastSolveTime(0, 1, (String) button.getText());
+                db.updateLastSolveTime(0, 1, saveTime);
                 new Handler().postDelayed(() -> {
                     averages.setText("Ao5: " + db.getAverageOfNum(5, false) + "\n" +
                             "Ao12: " + db.getAverageOfNum(12, false) + "\n" +
@@ -517,7 +553,7 @@ public class TimerFrag extends Fragment {
                 hideImageButton(abort, true);
                 showAll(true, 0);
 
-                db.updateLastSolveTime(0, 0, currentT);
+                db.updateLastSolveTime(0, 0, saveTime);
                 new Handler().postDelayed(() -> {
                     averages.setText("Ao5: " + db.getAverageOfNum(5, false) + "\n" +
                             "Ao12: " + db.getAverageOfNum(12, false) + "\n" +
@@ -637,7 +673,7 @@ public class TimerFrag extends Fragment {
                                 createLayout(scrambler);
                             },100);
                             dialog.dismiss();
-                            db.addSolve(currentScr, (String) button.getText(), isDnf[0], isPlus[0]);
+                            db.addSolve(currentScr, saveTime, isDnf[0], isPlus[0]);
                             new Handler().postDelayed(() -> {
                                 averages.setText("Ao5: " + db.getAverageOfNum(5, false) + "\n" +
                                         "Ao12: " + db.getAverageOfNum(12, false) + "\n" +
