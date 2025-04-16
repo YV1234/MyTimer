@@ -50,15 +50,20 @@ public class TimerFrag extends Fragment {
     private TextView scramble;
     private final Boolean[] running = {false};
     private StopWatch stopWatch;
+    private StopWatch inspectWatch;
     private String currentT = "0.00";
     private String saveTime;
     private String currentScr;
     private SharedViewModel viewModel;
     private boolean isTimerTouched = false;
-
-    private boolean typing;
-
+    private boolean inspection = false;
+    private boolean typing = false;
+    private boolean inspectionPlus = false;
+    private boolean inspectionFinished = false;
+    private boolean isInspecting = false;
+    private boolean isTiming = false;
     private GridLayout cubeLayout;
+
 
     public TimerFrag(){
         // require a empty public constructor
@@ -86,7 +91,6 @@ public class TimerFrag extends Fragment {
         button.setText(currentT);
         viewModel = new ViewModelProvider(requireActivity()).get(SharedViewModel.class);
         DBHandler db = new DBHandler(getContext());
-        typing = false;
         SharedPreferences prefs = getActivity().getSharedPreferences("app_preferences", Context.MODE_PRIVATE);
 
         if(!prefs.getBoolean("showLayout", true)) {
@@ -95,6 +99,10 @@ public class TimerFrag extends Fragment {
 
         if(!prefs.getBoolean("mode", true)) {
             typing = true;
+        }
+
+        if(prefs.getBoolean("inspection", true)) {
+            inspection = true;
         }
 
         scramble.setTextSize(prefs.getInt("sizeScram", 26));
@@ -119,22 +127,59 @@ public class TimerFrag extends Fragment {
 //        }
 
 
+        screen.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if(typing) return;
+
+                if(inspection && isInspecting && !isTiming && !button.isPressed()) {
+                    inspectWatch.stop();
+                    stopWatch.start(false);
+                    isTiming = true;
+                    isInspecting = false;
+                    running[0] = true;
+                }
+            }
+        });
+
+
 
         screen.setOnTouchListener(new View.OnTouchListener() {
             @SuppressLint({"ClickableViewAccessibility", "SetTextI18n"})
             @Override
             public boolean onTouch(View v, MotionEvent event) {
-                if(running[0] && !button.isPressed() && !typing) {
+                if(typing) {
+                    return true;
+                }
+
+                if(isInspecting && !button.isPressed()) {
+                    if(event.getAction() == MotionEvent.ACTION_DOWN) {
+                        if(!running[0] || isInspecting) {
+                            button.setTextColor(Color.YELLOW);
+                        }
+                    }
+
+                    if(event.getAction() == MotionEvent.ACTION_UP) {
+                        button.setTextColor(Color.WHITE);
+                    }
+                    return false;
+                }
+
+                if(running[0] && !button.isPressed()) {
                     running[0] = false;
+
                     stopWatch.stop();
+                    isTiming = false;
                     requireActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                     bigTime(button, 90, 70, 300);
                     slideAllIn();
                     disableButton(button, 300);
                     showAll(false, 300);
                     new Handler().postDelayed(() -> {
-                        db.addSolve(currentScr, currentT, false, false);
+                        db.addSolve(currentScr, currentT, inspectionFinished, inspectionPlus);
                     }, 100);
+                    inspectionFinished = false;
+                    inspectionPlus = false;
                     new Handler().postDelayed(() -> {
                         averages.setText("Ao5: " + db.getAverageOfNum(5, false) + "\n" +
                                 "Ao12: " + db.getAverageOfNum(12, false) + "\n" +
@@ -157,21 +202,48 @@ public class TimerFrag extends Fragment {
                 if(typing) return false;
 
                 if(event.getAction() == MotionEvent.ACTION_DOWN) {
-                    if(!running[0]) {
+                    if(!running[0] || isInspecting) {
                         button.setTextColor(Color.YELLOW);
-                        button.setText("0.00");
+                        if(!isInspecting) button.setText("0.00");
                     }
                 }
 
                 if(event.getAction() == MotionEvent.ACTION_UP) {
                     button.setTextColor(Color.WHITE);
                     if (!button.isPressed()) {
-                        button.setText(currentT);
+                        if(!isInspecting) button.setText(currentT);
                     }
                 }
                 return false;
             }
         });
+
+        inspectWatch = new StopWatch();
+        inspectWatch.setWatchListener(new WatchListener() {
+            @SuppressLint("DefaultLocale")
+            @Override
+            public void onUpdateWatch(float seconds) {
+                String text;
+                text = String.valueOf((int) seconds);
+                if(text.equals("8")) {
+
+                } else if(text.equals("12")) {
+
+                } else if(text.equals("15") || text.equals("16")) {
+                    text = "+2";
+                    inspectionPlus = true;
+                } else if(text.equals("17")) {
+                    text = "DNF";
+                    inspectWatch.stop();
+                    inspectionPlus = false;
+                    inspectionFinished = true;
+                }
+
+                button.setText(text);
+
+            }
+        });
+
 
         stopWatch = new StopWatch();
         stopWatch.setWatchListener(new WatchListener() {
@@ -180,6 +252,11 @@ public class TimerFrag extends Fragment {
             public void onUpdateWatch(float seconds) {
                 String text;
                 text = fixTime(seconds);
+
+                if(isInspecting) {
+                    text = String.valueOf((int) seconds);
+                }
+
                 button.setText(text);
                 currentT = text;
                 viewModel.setLastTime(currentT);
@@ -213,7 +290,18 @@ public class TimerFrag extends Fragment {
                 }
                 running[0] = !running[0];
                 if(running[0]) {
-                    stopWatch.start(false);
+                    if(inspection && !isInspecting && !isTiming) {
+                        isInspecting = true;
+                        inspectWatch.start(true);
+                        running[0] = false;
+                    } else {
+                        if(isInspecting) inspectWatch.stop();
+                        isInspecting = false;
+                        isTiming = true;
+                        stopWatch.start(false);
+                        if(inspection) return;
+                    }
+
                     disableImageButton(add, 100);
                     requireActivity().getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                     bigTime(button, 70,90, 300);
@@ -226,14 +314,21 @@ public class TimerFrag extends Fragment {
                     },100);
                 } else {
                     stopWatch.stop();
+                    isTiming = false;
                     requireActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                     bigTime(button, 90, 70, 300);
                     slideAllIn();
                     showAll(false, 300);
                     disableButton(button, 300);
                     new Handler().postDelayed(() -> {
-                        db.addSolve(currentScr, currentT, false, false);
+                        db.addSolve(currentScr, currentT, inspectionFinished, inspectionPlus);
                     }, 100);
+
+                    if(inspectionFinished) {
+                        button.setText("DNF");
+                    }
+                    inspectionFinished = false;
+                    inspectionPlus = false;
                     new Handler().postDelayed(() -> {
                         averages.setText("Ao5: " + db.getAverageOfNum(5, false) + "\n" +
                                 "Ao12: " + db.getAverageOfNum(12, false) + "\n" +

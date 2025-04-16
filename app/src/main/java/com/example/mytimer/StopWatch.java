@@ -33,9 +33,6 @@ public class StopWatch {
                         throw new RuntimeException(e);
                     }
                     if (watchListener != null) {
-                        if(inspection) {
-                            watchListener.onUpdateWatch(Float.parseFloat(String.format("%.2f" ,seconds)));
-                        }
                         watchListener.onUpdateWatch(seconds);
                     }
                 }
