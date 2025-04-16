@@ -46,10 +46,22 @@ public class TimesListFrag extends Fragment {
         DBHandler db = new DBHandler(getContext());
 
         cpySingle.setOnClickListener(new View.OnClickListener() {
+            @SuppressLint("SetTextI18n")
             @Override
             public void onClick(View v) {
                 Drawable icon = ContextCompat.getDrawable(getContext(), R.drawable.baseline_content_copy_24);
                 String single = db.cpySingle();
+
+                if(single.isEmpty()) {
+                    cpySingle.setText("Do more solves");
+                    cpySingle.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, null, null);
+                    new Handler().postDelayed(() -> {
+                        cpySingle.setText("Single");
+                        cpySingle.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, icon, null);
+                    }, 400);
+                    return;
+                }
+
                 ClipboardManager clipboard = (ClipboardManager) requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
                 ClipData clip = ClipData.newPlainText("Copied Text", single);
                 clipboard.setPrimaryClip(clip);
