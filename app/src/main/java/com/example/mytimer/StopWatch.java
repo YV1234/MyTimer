@@ -1,5 +1,7 @@
 package com.example.mytimer;
 
+import android.annotation.SuppressLint;
+
 public class StopWatch {
     private WatchListener watchListener;
     private float seconds;
@@ -12,11 +14,12 @@ public class StopWatch {
         seconds = 0;
     }
 
-    public void start(){
+    public void start(boolean inspection){
         seconds = 0;
         this.running = true;
         Thread thread = new Thread(){
             long lastTime = System.nanoTime();
+            @SuppressLint("DefaultLocale")
             @Override
             public void run(){
                 while(running) {
@@ -30,6 +33,9 @@ public class StopWatch {
                         throw new RuntimeException(e);
                     }
                     if (watchListener != null) {
+                        if(inspection) {
+                            watchListener.onUpdateWatch(Float.parseFloat(String.format("%.2f" ,seconds)));
+                        }
                         watchListener.onUpdateWatch(seconds);
                     }
                 }

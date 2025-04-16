@@ -8,6 +8,7 @@ import android.annotation.SuppressLint;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.os.Handler;
@@ -25,6 +26,7 @@ public class TimesListFrag extends Fragment {
     private Button cpyAo12;
     private Button cpyAo50;
     private Button cpyAo100;
+    private Button shareButton;
     private Button cpySingle;
     public TimesListFrag(){
         // require a empty public constructor
@@ -40,6 +42,7 @@ public class TimesListFrag extends Fragment {
         cpyAo50 = view.findViewById(R.id.cpyAo50);
         cpyAo100 = view.findViewById(R.id.cpyAo100);
         cpySingle = view.findViewById(R.id.cpySingle);
+        shareButton = view.findViewById(R.id.shareButton);
         DBHandler db = new DBHandler(getContext());
 
         cpySingle.setOnClickListener(new View.OnClickListener() {
@@ -88,6 +91,27 @@ public class TimesListFrag extends Fragment {
                 getAverageOfNum(100, cpyAo100);
             }
         });
+
+        shareButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                ClipboardManager clipboard = (ClipboardManager) requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
+
+                if (clipboard.hasPrimaryClip() && clipboard.getPrimaryClip().getItemCount() > 0) {
+                    ClipData.Item item = clipboard.getPrimaryClip().getItemAt(0);
+                    String copiedText = String.valueOf(item.getText());
+
+                    if (copiedText != null) {
+                        Intent shareIntent = new Intent(Intent.ACTION_SEND);
+                        shareIntent.setType("text/plain");
+                        shareIntent.putExtra(Intent.EXTRA_TEXT, copiedText.toString());
+                        startActivity(Intent.createChooser(shareIntent, "Share Result"));
+                    }
+                }
+            }
+        });
+
+
 
 
         return view;

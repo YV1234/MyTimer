@@ -117,10 +117,8 @@ public class Settings extends Fragment {
                 @SuppressLint("CommitPrefEdits") SharedPreferences.Editor editor = prefs.edit();
                 if(!isChecked) {
                     editor.putBoolean("mode", false);
-                    Toast.makeText(getContext(), "Changed to typing mode", Toast.LENGTH_SHORT).show();
                 } else {
                     editor.putBoolean("mode", true);
-                    Toast.makeText(getContext(), "Changed to timer mode", Toast.LENGTH_SHORT).show();
                 }
 
                 editor.apply();

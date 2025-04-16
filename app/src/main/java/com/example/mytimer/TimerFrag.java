@@ -39,6 +39,7 @@ public class TimerFrag extends Fragment {
     private BottomNavigationView navigation;
     private Button button;
     private TextView averages;
+    private TextView stats;
     private ImageButton add;
     private ImageButton next;
     private ImageButton last;
@@ -81,6 +82,7 @@ public class TimerFrag extends Fragment {
         scramble = view.findViewById(R.id.scramble);
         cubeLayout = view.findViewById(R.id.cubeLayout);
         averages = view.findViewById(R.id.averages);
+        stats = view.findViewById(R.id.stats);
         button.setText(currentT);
         viewModel = new ViewModelProvider(requireActivity()).get(SharedViewModel.class);
         DBHandler db = new DBHandler(getContext());
@@ -99,10 +101,15 @@ public class TimerFrag extends Fragment {
 
         hideAll(true);
         hideImageButton(abort, true);
-        averages.setText("Ao5: " + db.getAverageOfNum(5) + "\n" +
-                "Ao12: " + db.getAverageOfNum(12) + "\n" +
-                "Ao50: " + db.getAverageOfNum(50) + "\n" +
-                "Ao100: " + db.getAverageOfNum(100));
+        averages.setText("Ao5: " + db.getAverageOfNum(5, false) + "\n" +
+                "Ao12: " + db.getAverageOfNum(12, false) + "\n" +
+                "Ao50: " + db.getAverageOfNum(50, false) + "\n" +
+                "Ao100: " + db.getAverageOfNum(100, false));
+
+        stats.setText("Mean: " + db.getAverageOfNum(-1, true) + "\n" +
+                "Mo3: " + db.getAverageOfNum(3, true) + "\n" +
+                "Best: " + db.getBestTime() +"\n" +
+                "Count: " + db.getSolvesCount());
 
 //        for (int i = 0; i < cubeLayout.getChildCount(); i++) {
 //            View sticker = cubeLayout.getChildAt(i);
@@ -129,10 +136,14 @@ public class TimerFrag extends Fragment {
                         db.addSolve(currentScr, currentT, false, false);
                     }, 100);
                     new Handler().postDelayed(() -> {
-                        averages.setText("Ao5: " + db.getAverageOfNum(5) + "\n" +
-                                "Ao12: " + db.getAverageOfNum(12) + "\n" +
-                                "Ao50: " + db.getAverageOfNum(50) + "\n" +
-                                "Ao100: " + db.getAverageOfNum(100));
+                        averages.setText("Ao5: " + db.getAverageOfNum(5, false) + "\n" +
+                                "Ao12: " + db.getAverageOfNum(12, false) + "\n" +
+                                "Ao50: " + db.getAverageOfNum(50, false) + "\n" +
+                                "Ao100: " + db.getAverageOfNum(100, false));
+                        stats.setText("Mean: " + db.getAverageOfNum(-1, true) + "\n" +
+                                "Mo3: " + db.getAverageOfNum(3, true) + "\n" +
+                                "Best: " + db.getBestTime() +"\n" +
+                                "Count: " + db.getSolvesCount());
                     }, 100);
 
                 }
@@ -202,7 +213,7 @@ public class TimerFrag extends Fragment {
                 }
                 running[0] = !running[0];
                 if(running[0]) {
-                    stopWatch.start();
+                    stopWatch.start(false);
                     disableImageButton(add, 100);
                     requireActivity().getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                     bigTime(button, 70,90, 300);
@@ -224,10 +235,14 @@ public class TimerFrag extends Fragment {
                         db.addSolve(currentScr, currentT, false, false);
                     }, 100);
                     new Handler().postDelayed(() -> {
-                        averages.setText("Ao5: " + db.getAverageOfNum(5) + "\n" +
-                                "Ao12: " + db.getAverageOfNum(12) + "\n" +
-                                "Ao50: " + db.getAverageOfNum(50) + "\n" +
-                                "Ao100: " + db.getAverageOfNum(100));
+                        averages.setText("Ao5: " + db.getAverageOfNum(5, false) + "\n" +
+                                "Ao12: " + db.getAverageOfNum(12, false) + "\n" +
+                                "Ao50: " + db.getAverageOfNum(50, false) + "\n" +
+                                "Ao100: " + db.getAverageOfNum(100, false));
+                        stats.setText("Mean: " + db.getAverageOfNum(-1, true) + "\n" +
+                                "Mo3: " + db.getAverageOfNum(3, true) + "\n" +
+                                "Best: " + db.getBestTime() +"\n" +
+                                "Count: " + db.getSolvesCount());
                     }, 100);
 
                 }
@@ -298,10 +313,14 @@ public class TimerFrag extends Fragment {
                     }
                     db.updateLastSolveTime(1, 0, (String) button.getText());
                     new Handler().postDelayed(() -> {
-                        averages.setText("Ao5: " + db.getAverageOfNum(5) + "\n" +
-                                "Ao12: " + db.getAverageOfNum(12) + "\n" +
-                                "Ao50: " + db.getAverageOfNum(50) + "\n" +
-                                "Ao100: " + db.getAverageOfNum(100));
+                        averages.setText("Ao5: " + db.getAverageOfNum(5, false) + "\n" +
+                                "Ao12: " + db.getAverageOfNum(12, false) + "\n" +
+                                "Ao50: " + db.getAverageOfNum(50, false) + "\n" +
+                                "Ao100: " + db.getAverageOfNum(100, false));
+                        stats.setText("Mean: " + db.getAverageOfNum(-1, true) + "\n" +
+                                "Mo3: " + db.getAverageOfNum(3, true) + "\n" +
+                                "Best: " + db.getBestTime() +"\n" +
+                                "Count: " + db.getSolvesCount());
                     }, 100);
                 }
             }
@@ -319,10 +338,14 @@ public class TimerFrag extends Fragment {
 
                 db.updateLastSolveTime(0, 1, (String) button.getText());
                 new Handler().postDelayed(() -> {
-                    averages.setText("Ao5: " + db.getAverageOfNum(5) + "\n" +
-                            "Ao12: " + db.getAverageOfNum(12) + "\n" +
-                            "Ao50: " + db.getAverageOfNum(50) + "\n" +
-                            "Ao100: " + db.getAverageOfNum(100));
+                    averages.setText("Ao5: " + db.getAverageOfNum(5, false) + "\n" +
+                            "Ao12: " + db.getAverageOfNum(12, false) + "\n" +
+                            "Ao50: " + db.getAverageOfNum(50, false) + "\n" +
+                            "Ao100: " + db.getAverageOfNum(100, false));
+                    stats.setText("Mean: " + db.getAverageOfNum(-1, true) + "\n" +
+                            "Mo3: " + db.getAverageOfNum(3, true) + "\n" +
+                            "Best: " + db.getBestTime() +"\n" +
+                            "Count: " + db.getSolvesCount());
                 }, 100);
             }
         });
@@ -367,10 +390,14 @@ public class TimerFrag extends Fragment {
                         hideAll(true);
 
                         new Handler().postDelayed(() -> {
-                            averages.setText("Ao5: " + db.getAverageOfNum(5) + "\n" +
-                                    "Ao12: " + db.getAverageOfNum(12) + "\n" +
-                                    "Ao50: " + db.getAverageOfNum(50) + "\n" +
-                                    "Ao100: " + db.getAverageOfNum(100));
+                            averages.setText("Ao5: " + db.getAverageOfNum(5, false) + "\n" +
+                                    "Ao12: " + db.getAverageOfNum(12, false) + "\n" +
+                                    "Ao50: " + db.getAverageOfNum(50, false) + "\n" +
+                                    "Ao100: " + db.getAverageOfNum(100, false));
+                            stats.setText("Mean: " + db.getAverageOfNum(-1, true) + "\n" +
+                                    "Mo3: " + db.getAverageOfNum(3, true) + "\n" +
+                                    "Best: " + db.getBestTime() +"\n" +
+                                    "Count: " + db.getSolvesCount());
                         }, 100);
 
                         dialog.dismiss();
@@ -397,10 +424,14 @@ public class TimerFrag extends Fragment {
 
                 db.updateLastSolveTime(0, 0, currentT);
                 new Handler().postDelayed(() -> {
-                    averages.setText("Ao5: " + db.getAverageOfNum(5) + "\n" +
-                            "Ao12: " + db.getAverageOfNum(12) + "\n" +
-                            "Ao50: " + db.getAverageOfNum(50) + "\n" +
-                            "Ao100: " + db.getAverageOfNum(100));
+                    averages.setText("Ao5: " + db.getAverageOfNum(5, false) + "\n" +
+                            "Ao12: " + db.getAverageOfNum(12, false) + "\n" +
+                            "Ao50: " + db.getAverageOfNum(50, false) + "\n" +
+                            "Ao100: " + db.getAverageOfNum(100, false));
+                    stats.setText("Mean: " + db.getAverageOfNum(-1, true) + "\n" +
+                            "Mo3: " + db.getAverageOfNum(3, true) + "\n" +
+                            "Best: " + db.getBestTime() +"\n" +
+                            "Count: " + db.getSolvesCount());
                 }, 100);
             }
         });
@@ -513,10 +544,14 @@ public class TimerFrag extends Fragment {
                             dialog.dismiss();
                             db.addSolve(currentScr, (String) button.getText(), isDnf[0], isPlus[0]);
                             new Handler().postDelayed(() -> {
-                                averages.setText("Ao5: " + db.getAverageOfNum(5) + "\n" +
-                                        "Ao12: " + db.getAverageOfNum(12) + "\n" +
-                                        "Ao50: " + db.getAverageOfNum(50) + "\n" +
-                                        "Ao100: " + db.getAverageOfNum(100));
+                                averages.setText("Ao5: " + db.getAverageOfNum(5, false) + "\n" +
+                                        "Ao12: " + db.getAverageOfNum(12, false) + "\n" +
+                                        "Ao50: " + db.getAverageOfNum(50, false) + "\n" +
+                                        "Ao100: " + db.getAverageOfNum(100, false));
+                                stats.setText("Mean: " + db.getAverageOfNum(-1, true) + "\n" +
+                                        "Mo3: " + db.getAverageOfNum(3, true) + "\n" +
+                                        "Best: " + db.getBestTime() +"\n" +
+                                        "Count: " + db.getSolvesCount());
                             }, 100);
                         }
                     }
@@ -617,6 +652,7 @@ public class TimerFrag extends Fragment {
         slideIn(navigation, 300, -2);
         slideIn(cubeLayout, 300, -2);
         slideIn(averages, 300, -3);
+        slideIn(stats, 300, -3);
     }
 
     private void slideAllUp() {
@@ -627,6 +663,7 @@ public class TimerFrag extends Fragment {
         slideUp(navigation, 300, -2);
         slideUp(cubeLayout, 300, -2);
         slideUp(averages, 300, -3);
+        slideUp(stats, 300, -3);
     }
 
     @SuppressLint("DefaultLocale")
