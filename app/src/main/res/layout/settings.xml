@@ -10,15 +10,18 @@
     tools:ignore="SpeakableTextPresentCheck">
 
 
+
+
     <Switch
-        android:id="@+id/inspectionTog"
+        android:id="@+id/pbAverage"
         android:layout_width="match_parent"
-        android:layout_height="117dp"
+        android:layout_height="122dp"
         android:background="@drawable/borderforsettings"
+        android:checked="true"
         android:fontFamily="sans-serif-condensed-medium"
         android:padding="10dp"
-        android:text="Inspection"
-        android:textColor="@android:color/holo_blue_light"
+        android:text="PB Average Alert"
+        android:textColor="@android:color/black"
         android:textSize="22sp"
         android:textStyle="bold"
         android:thumbTint="@color/green"
@@ -28,11 +31,11 @@
         app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.276"
+        app:layout_constraintVertical_bias="0.565"
         tools:ignore="HardcodedText,UseSwitchCompatOrMaterialXml" />
 
     <Switch
-        android:id="@+id/layoutTog"
+        android:id="@+id/LayoutTog"
         android:layout_width="match_parent"
         android:layout_height="122dp"
         android:background="@drawable/borderforsettings"
@@ -40,7 +43,7 @@
         android:fontFamily="sans-serif-condensed-medium"
         android:padding="10dp"
         android:text="Layout"
-        android:textColor="@android:color/holo_blue_light"
+        android:textColor="@android:color/black"
         android:textSize="22sp"
         android:textStyle="bold"
         android:thumbTint="@color/green"
@@ -50,31 +53,51 @@
         app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.596"
+        app:layout_constraintVertical_bias="0.843"
         tools:ignore="HardcodedText,UseSwitchCompatOrMaterialXml" />
 
-
-    <TextView
-        android:id="@+id/titleSet"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:background="@drawable/border"
-        android:fontFamily="sans-serif-condensed"
-        android:foregroundGravity="center"
+    <Switch
+        android:id="@+id/inspectionTog"
+        android:layout_width="match_parent"
+        android:layout_height="117dp"
+        android:background="@drawable/borderforsettingstwo"
+        android:fontFamily="sans-serif-condensed-medium"
         android:padding="10dp"
-        android:text="Settings"
-        android:textAllCaps="false"
-        android:textColor="@color/white"
-        android:textSize="50sp"
+        android:text="Inspection"
+        android:textColor="@android:color/black"
+        android:textSize="22sp"
         android:textStyle="bold"
-        android:typeface="normal"
+        android:thumbTint="@color/green"
+        android:trackTint="@color/green"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.497"
+        app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.033"
-        tools:ignore="HardcodedText" />
+        app:layout_constraintVertical_bias="0.262"
+        tools:ignore="HardcodedText,UseSwitchCompatOrMaterialXml" />
+
+    <Switch
+        android:id="@+id/pbSingle"
+        android:layout_width="match_parent"
+        android:layout_height="122dp"
+        android:background="@drawable/borderforsettings"
+        android:checked="true"
+        android:fontFamily="sans-serif-condensed-medium"
+        android:padding="10dp"
+        android:text="PB Single Alert"
+        android:textColor="@android:color/black"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:thumbTint="@color/green"
+        android:trackTint="@color/green"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="1.0"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.411"
+        tools:ignore="HardcodedText,UseSwitchCompatOrMaterialXml" />
 
     <ToggleButton
         android:id="@+id/modeButton"
@@ -92,7 +115,7 @@
         app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.175"
+        app:layout_constraintVertical_bias="0.161"
         tools:ignore="HardcodedText" />
 
     <TextView
@@ -104,7 +127,7 @@
         android:gravity="center_horizontal"
         android:padding="15dp"
         android:text="Scramble Size: "
-        android:textColor="@android:color/holo_blue_light"
+        android:textColor="@android:color/black"
         android:textSize="22sp"
         android:textStyle="bold"
         app:layout_constraintBottom_toBottomOf="parent"
@@ -112,13 +135,13 @@
         app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.706" />
+        app:layout_constraintVertical_bias="0.677" />
 
     <SeekBar
         android:id="@+id/sizeBar"
         android:layout_width="match_parent"
         android:layout_height="29dp"
-        android:background="@drawable/borderforsettings"
+        android:background="@drawable/borderforsettingstwo"
         android:max="40"
         android:min="16"
         android:progressTint="@color/blue"
@@ -127,75 +150,64 @@
         app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.75" />
+        app:layout_constraintVertical_bias="0.722" />
 
     <Button
         android:id="@+id/minusOne"
         android:layout_width="56dp"
         android:layout_height="56dp"
-        android:backgroundTint="@color/cyan"
+        android:backgroundTint="@color/black"
         android:text="-"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toBottomOf="@+id/titleSize"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.05"
         app:layout_constraintStart_toStartOf="@+id/titleSize"
-        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintTop_toTopOf="@+id/titleSize"
         app:layout_constraintVertical_bias="0.698" />
 
     <Button
         android:id="@+id/addOne"
         android:layout_width="56dp"
         android:layout_height="56dp"
-        android:backgroundTint="@color/cyan"
+        android:backgroundTint="@color/black"
         android:text="+"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toBottomOf="@+id/titleSize"
         app:layout_constraintEnd_toEndOf="@+id/titleSize"
         app:layout_constraintHorizontal_bias="0.95"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintTop_toTopOf="@+id/titleSize"
         app:layout_constraintVertical_bias="0.698" />
-
-    <TextView
-        android:id="@+id/resetButton"
-        android:layout_width="115dp"
-        android:layout_height="115dp"
-        android:background="@drawable/borderforbutton"
-        android:fontFamily="sans-serif-condensed-medium"
-        android:gravity="center"
-        android:text="Reset DB"
-        android:textColor="@color/black"
-        android:textStyle="bold"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.9" />
-
-    <ImageView
-        android:id="@+id/imageView"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        app:layout_constraintBottom_toBottomOf="@+id/resetButton"
-        app:layout_constraintEnd_toEndOf="@+id/resetButton"
-        app:layout_constraintHorizontal_bias="0.493"
-        app:layout_constraintStart_toStartOf="@+id/resetButton"
-        app:layout_constraintTop_toTopOf="@+id/resetButton"
-        app:layout_constraintVertical_bias="0.819"
-        app:srcCompat="@android:drawable/ic_menu_delete" />
 
     <Spinner
         android:id="@+id/spinner"
         android:layout_width="152dp"
         android:layout_height="98dp"
-        android:backgroundTint="@color/black"
+        android:backgroundTint="@color/cyan"
         android:popupBackground="@drawable/borderforsettings"
         android:spinnerMode="dropdown"
+        app:layout_constraintBottom_toBottomOf="@+id/inspectionTog"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.6"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@+id/inspectionTog" />
+
+    <TextView
+        android:id="@+id/textView"
+        android:layout_width="match_parent"
+        android:layout_height="103dp"
+        android:background="@drawable/borderforsettings"
+        android:fontFamily="sans-serif-condensed-medium"
+        android:gravity="center"
+        android:text="Prefrences"
+        android:textColor="@color/black"
+        android:textSize="26sp"
+        android:textStyle="bold"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.532"
+        app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.283" />
+        app:layout_constraintVertical_bias="0.003" />
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>
