@@ -38,6 +38,7 @@ public class TimerFrag extends Fragment {
     private AlertDialog.Builder builder;
     private BottomNavigationView navigation;
     private Button button;
+    private TextView inspectionButton;
     private TextView averages;
     private TextView stats;
     private ImageButton add;
@@ -48,6 +49,7 @@ public class TimerFrag extends Fragment {
     private ImageButton deleteSolve;
     private ImageButton abort;
     private TextView scramble;
+    private TextView inspecting;
     private final Boolean[] running = {false};
     private StopWatch stopWatch;
     private StopWatch inspectWatch;
@@ -84,8 +86,10 @@ public class TimerFrag extends Fragment {
         deleteSolve = view.findViewById(R.id.deleteSolve);
         dnfSolve = view.findViewById(R.id.dnfSolve);
         abort = view.findViewById(R.id.abort);
+        inspectionButton = view.findViewById(R.id.inspectionButton);
         builder = new AlertDialog.Builder(requireActivity());
         scramble = view.findViewById(R.id.scramble);
+        inspecting = view.findViewById(R.id.inspecting);
         cubeLayout = view.findViewById(R.id.cubeLayout);
         averages = view.findViewById(R.id.averages);
         stats = view.findViewById(R.id.stats);
@@ -100,14 +104,18 @@ public class TimerFrag extends Fragment {
 
         if(!prefs.getBoolean("mode", true)) {
             typing = true;
+        } else {
+            inspectionButton.setVisibility(View.INVISIBLE);
         }
 
         if(prefs.getBoolean("inspection", true)) {
             inspection = true;
+        } else if(typing) {
+            inspectionButton.setVisibility(View.INVISIBLE);
         }
 
         scramble.setTextSize(prefs.getInt("sizeScram", 26));
-
+        inspecting.setVisibility(View.INVISIBLE);
         hideAll(true);
         hideImageButton(abort, true);
         averages.setText("Ao5: " + db.getAverageOfNum(5, false) + "\n" +
@@ -131,7 +139,19 @@ public class TimerFrag extends Fragment {
         screen.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                if(typing) return;
+                if(typing) {
+                    if(isInspecting) {
+                        inspectionButton.setVisibility(View.VISIBLE);
+                        inspecting.setVisibility(View.INVISIBLE);
+                        inspectWatch.stop();
+                        isInspecting = false;
+                        button.setText(currentT);
+                        bigTime(button, 90, 70, 300);
+                        slideAllIn();
+                        return;
+                    }
+                    return;
+                }
 
                 if(inspection && isInspecting && !isTiming && !button.isPressed()) {
                     inspectWatch.stop();
@@ -175,12 +195,17 @@ public class TimerFrag extends Fragment {
                     bigTime(button, 90, 70, 300);
                     slideAllIn();
                     disableButton(button, 300);
-                    showAll(false, 300);
+                    if(inspectionFinished || inspectionPlus) {
+                        showImageButton(abort, false, 300);
+                    } else {
+                        showAll(false, 300);
+                    }
                     new Handler().postDelayed(() -> {
                         db.addSolve(currentScr, saveTime, inspectionFinished, inspectionPlus);
+                        inspectionFinished = false;
+                        inspectionPlus = false;
                     }, 100);
-                    inspectionFinished = false;
-                    inspectionPlus = false;
+
                     new Handler().postDelayed(() -> {
                         averages.setText("Ao5: " + db.getAverageOfNum(5, false) + "\n" +
                                 "Ao12: " + db.getAverageOfNum(12, false) + "\n" +
@@ -226,18 +251,21 @@ public class TimerFrag extends Fragment {
             public void onUpdateWatch(float seconds) {
                 String text;
                 text = String.valueOf((int) seconds);
+
                 if(text.equals("8")) {
-
+                    inspecting.setText("8 seconds!");
                 } else if(text.equals("12")) {
-
+                    inspecting.setText("12 seconds!");
                 } else if(text.equals("15") || text.equals("16")) {
+                    inspecting.setText("15 seconds!");
                     text = "+2";
                     inspectionPlus = true;
                 } else if(text.equals("17")) {
+                    inspecting.setText("DNF");
                     text = "DNF";
-                    inspectWatch.stop();
                     inspectionPlus = false;
                     inspectionFinished = true;
+                    inspectWatch.stop();
                 }
 
                 button.setText(text);
@@ -246,7 +274,8 @@ public class TimerFrag extends Fragment {
 
             @Override
             public void onWatchStop() {
-
+                inspecting.setVisibility(View.INVISIBLE);
+                inspecting.setText("Inspecting");
             }
         });
 
@@ -268,6 +297,7 @@ public class TimerFrag extends Fragment {
                     return;
                 }
 
+
                 button.setText(text);
                 currentT = text;
                 saveTime = text;
@@ -277,20 +307,24 @@ public class TimerFrag extends Fragment {
 
             @Override
             public void onWatchStop() {
+
                 if(inspectionFinished) {
                     updating = true;
                     saveTime = currentT;
                     currentT = "DNF";
+                    button.setText(currentT);
+                    viewModel.setLastTime(currentT);
                 } else if(inspectionPlus) {
                     updating = true;
                     currentT = fixEnteredTimeLive(currentT, true, false);
                     currentT = fixEnteredTimeFinal(currentT);
                     saveTime = currentT;
                     currentT += "+";
+                    button.setText(currentT);
+                    viewModel.setLastTime(currentT);
                 }
 
-                button.setText(currentT);
-                viewModel.setLastTime(currentT);
+
             }
         });
 
@@ -316,6 +350,16 @@ public class TimerFrag extends Fragment {
             @Override
             public void onClick(View v) {
                 if(typing) {
+                    if(isInspecting) {
+                        inspectionButton.setVisibility(View.VISIBLE);
+                        inspecting.setVisibility(View.INVISIBLE);
+                        inspectWatch.stop();
+                        isInspecting = false;
+                        button.setText(currentT);
+                        bigTime(button, 90, 70, 300);
+                        slideAllIn();
+                        return;
+                    }
                     add.performClick();
                     return;
                 }
@@ -325,6 +369,7 @@ public class TimerFrag extends Fragment {
                         isInspecting = true;
                         inspectWatch.start(true);
                         running[0] = false;
+                        inspecting.setVisibility(View.VISIBLE);
                     } else {
                         if(isInspecting) inspectWatch.stop();
                         isInspecting = false;
@@ -358,8 +403,12 @@ public class TimerFrag extends Fragment {
                         showAll(false, 300);
                     }
                     disableButton(button, 300);
+
                     new Handler().postDelayed(() -> {
+                        //Toast.makeText(getActivity() , inspectionFinished + " " + inspectionPlus, Toast.LENGTH_SHORT).show();
                         db.addSolve(currentScr, saveTime, inspectionFinished, inspectionPlus);
+                        inspectionFinished = false;
+                        inspectionPlus = false;
                     }, 100);
 
 
@@ -374,10 +423,27 @@ public class TimerFrag extends Fragment {
                                 "Best: " + db.getBestTime() +"\n" +
                                 "Count: " + db.getSolvesCount());
                     }, 100);
-                    inspectionFinished = false;
-                    inspectionPlus = false;
+
                 }
 
+            }
+        });
+
+        inspectionButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if(!isInspecting) {
+                    inspectWatch.start(true);
+                    isInspecting = true;
+                    inspectionButton.setVisibility(View.INVISIBLE);
+                    inspecting.setVisibility(View.VISIBLE);
+                    bigTime(button, 70,90, 300);
+                    slideAllUp();
+                    hideImageButton(abort, false);
+                    hideAll(false);
+                } else {
+                    button.performClick();
+                }
             }
         });
 

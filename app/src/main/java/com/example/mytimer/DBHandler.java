@@ -197,7 +197,7 @@ public class DBHandler extends SQLiteOpenHelper {
     @SuppressLint("DefaultLocale")
     public String getBestTime() {
         SQLiteDatabase db = this.getReadableDatabase();
-        Cursor cursor = db.rawQuery("SELECT MIN(CAST(time AS REAL)) FROM solves", null);
+        Cursor cursor = db.rawQuery("SELECT MIN(CAST(time AS REAL)) FROM solves where dnf != ?", new String[]{"1"});
 
         String result = "DNF";
 
@@ -214,8 +214,11 @@ public class DBHandler extends SQLiteOpenHelper {
 
     @SuppressLint({"Range", "DefaultLocale"})
     public String getAverageOfNum(int num, boolean mean) {
+        boolean allSolves = false;
+
         if(num == -1) {
             num = getSolvesCount();
+            allSolves = true;
         }
 
         SQLiteDatabase db = this.getReadableDatabase();
@@ -302,7 +305,7 @@ public class DBHandler extends SQLiteOpenHelper {
         cursor.close();
         db.close();
 
-        float average = calcAvgOfNum(times, mean);
+        float average = calcAvgOfNum(times, mean, allSolves);
 
         if(average == -1) {
             return "DNF";
@@ -463,10 +466,11 @@ public class DBHandler extends SQLiteOpenHelper {
 
 
 
-    private float calcAvgOfNum(String[] times, boolean mean) {
+    private float calcAvgOfNum(String[] times, boolean mean, boolean allSolves) {
         int dnfLimit = 2;
         int amtOfDnfs = 0;
         float average;
+        int timesLen = times.length;
         smallest = Integer.MAX_VALUE;
         biggest = Integer.MIN_VALUE;
         float sum = 0;
@@ -480,6 +484,15 @@ public class DBHandler extends SQLiteOpenHelper {
         for(int i = 0 ; i < times.length ; i++) {
             if(times[i].contains("DNF")) {
                 amtOfDnfs += 1;
+                if(mean && allSolves) {
+                    if(timesLen == 1) {
+                        return -1;
+                    }
+                    timesLen -= 1;
+                    continue;
+                }
+
+                if(mean) return -1;
                 biggest = Integer.MAX_VALUE;
                 if(amtOfDnfs >= dnfLimit) {
                     return -1;
@@ -505,9 +518,9 @@ public class DBHandler extends SQLiteOpenHelper {
                 sum -= biggest;
             }
 
-            average = sum/(times.length-2);
+            average = sum/(timesLen-2);
         } else {
-            average = sum/(times.length);
+            average = sum/(timesLen);
         }
 
         return average;
