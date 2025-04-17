@@ -963,7 +963,7 @@ public class TimerFrag extends Fragment {
         int decimals = Integer.parseInt(cleanTime);
         if(plusTwo) decimals += 200;
         if(minusTwo) {
-            if(decimals%1000 < 200 && decimals > 10000) {
+            if(decimals%1000 < 200 && decimals >= 10000) {
                 decimals -= 4200; // if it's a minute make sure it doesn't go to 98 seconds instead of 58
             } else {
                 decimals -= 200;
