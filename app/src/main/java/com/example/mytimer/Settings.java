@@ -11,9 +11,11 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CompoundButton;
 import android.widget.SeekBar;
+import android.widget.Spinner;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.ToggleButton;
@@ -51,7 +53,13 @@ public class Settings extends Fragment {
         addOne = view.findViewById(R.id.addOne);
         minusOne = view.findViewById(R.id.minusOne);
         DBHandler db = new DBHandler(getContext());
+        Spinner spinner = view.findViewById(R.id.spinner);
+        String[] options = {"Sound", "Vibrate", "Both", "None"};
 
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(getActivity(), R.layout.spinner_dropdown_item, options);
+        adapter.setDropDownViewResource(R.layout.spinner_dropdown_item);
+        spinner.setAdapter(adapter);
+        spinner.setDropDownVerticalOffset(70);
 
         SharedPreferences prefs = getActivity().getSharedPreferences("app_preferences", Context.MODE_PRIVATE);
 

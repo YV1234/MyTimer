@@ -810,11 +810,16 @@ public class TimerFrag extends Fragment {
                 }
 
                 button.setText(lastTime);
-                if(!lastTime.contains("+") && !lastTime.contains("DNF") && !currentT.equals("0.00")) {
+                if(db.getSolvesCount() == 0) {
+                    button.setText("0.00");
+                }
+
+                if(!lastTime.contains("+") && !lastTime.contains("DNF") && !currentT.equals("0.00") && !(db.getSolvesCount() == 0)) {
                     showAll(true, 0);
-                } else if(!currentT.equals("0.00")) {
+                } else if(!currentT.equals("0.00") && !(db.getSolvesCount() == 0)) {
                     showImageButton(abort, true, 0);
                 }
+
                 scrambler.generate(existingScramble);
                 scramble.setText(existingScramble);
                 new Handler().postDelayed(() -> {
