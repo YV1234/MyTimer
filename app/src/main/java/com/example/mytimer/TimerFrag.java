@@ -22,14 +22,12 @@ import android.widget.GridLayout;
 import android.widget.ImageButton;
 import android.widget.TextView;
 import android.view.WindowManager;
-import android.widget.Toast;
 
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
-import java.util.Arrays;
 import java.util.Objects;
 
 
@@ -358,6 +356,11 @@ public class TimerFrag extends Fragment {
                         button.setText(currentT);
                         bigTime(button, 90, 70, 300);
                         slideAllIn();
+                        if(!currentT.contains("+") && !currentT.contains("DNF") && !currentT.equals("0.00")) {
+                            showAll(false, 300);
+                        } else if(!currentT.equals("0.00")) {
+                            showImageButton(abort, false, 300);
+                        }
                         return;
                     }
                     add.performClick();
@@ -608,12 +611,13 @@ public class TimerFrag extends Fragment {
             @Override
             public void onClick(View v) {
                 if(currentT.equals("DNF")) {
-                    currentT = saveTime;
+                    currentT = db.getLastTime();
                 } else if(currentT.contains("+")) {
-                    currentT = fixEnteredTimeLive(saveTime, false, true);
-                    saveTime = currentT;
+                    currentT = fixEnteredTimeLive(db.getLastTime(), false, true);
+                    currentT = fixEnteredTimeFinal(currentT);
                 }
 
+                saveTime = currentT;
                 viewModel.setLastTime(currentT);
                 if(!button.isPressed()) button.setText(currentT);
                 hideImageButton(abort, true);
@@ -808,6 +812,8 @@ public class TimerFrag extends Fragment {
                 button.setText(lastTime);
                 if(!lastTime.contains("+") && !lastTime.contains("DNF") && !currentT.equals("0.00")) {
                     showAll(true, 0);
+                } else if(!currentT.equals("0.00")) {
+                    showImageButton(abort, true, 0);
                 }
                 scrambler.generate(existingScramble);
                 scramble.setText(existingScramble);
@@ -957,8 +963,8 @@ public class TimerFrag extends Fragment {
         int decimals = Integer.parseInt(cleanTime);
         if(plusTwo) decimals += 200;
         if(minusTwo) {
-            if(decimals%1000 < 200) {
-                decimals -= 4200;
+            if(decimals%1000 < 200 && decimals > 10000) {
+                decimals -= 4200; // if it's a minute make sure it doesn't go to 98 seconds instead of 58
             } else {
                 decimals -= 200;
             }

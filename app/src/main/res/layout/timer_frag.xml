@@ -422,8 +422,8 @@
 
     <TextView
         android:id="@+id/inspecting"
-        android:layout_width="135dp"
-        android:layout_height="35dp"
+        android:layout_width="166dp"
+        android:layout_height="62dp"
         android:gravity="center"
         android:text="Inspecting"
         android:textColor="@color/white"
@@ -431,9 +431,10 @@
         android:textStyle="bold"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.368" />
+        app:layout_constraintVertical_bias="0.38" />
 
     <TextView
         android:id="@+id/inspectionButton"
@@ -450,7 +451,7 @@
         app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.379" />
+        app:layout_constraintVertical_bias="0.38" />
 
     <!--
         <RelativeLayout

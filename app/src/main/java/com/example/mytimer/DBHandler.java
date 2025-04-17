@@ -6,7 +6,6 @@ import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
-import android.widget.Toast;
 
 public class DBHandler extends SQLiteOpenHelper {
 
@@ -115,14 +114,14 @@ public class DBHandler extends SQLiteOpenHelper {
     }
 
     @SuppressLint("Range")
-    public String getLastScramble() {
+    public String getLastTime() {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
         Cursor cursor = db.rawQuery("SELECT * FROM solves ORDER BY id DESC LIMIT 1 ", null);
         String result;
 
         if(cursor.moveToFirst()) {
-            result = cursor.getString(cursor.getColumnIndex(SCR_COL));
+            result = cursor.getString(cursor.getColumnIndex(TIME_COL));
         } else {
             cursor.close();
             db.close();
