@@ -49,6 +49,7 @@
         android:textColor="@color/blue" />
 
     <TextView
+        android:id="@+id/titleDel"
         android:layout_width="186dp"
         android:layout_height="32dp"
         android:layout_alignParentStart="true"

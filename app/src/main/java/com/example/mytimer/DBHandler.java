@@ -209,6 +209,12 @@ public class DBHandler extends SQLiteOpenHelper {
         return result;
     }
 
+    public void resetDb() {
+        SQLiteDatabase db = this.getWritableDatabase();
+        db.execSQL("DELETE FROM solves");
+        db.close();
+    }
+
 
 
     @SuppressLint({"Range", "DefaultLocale"})

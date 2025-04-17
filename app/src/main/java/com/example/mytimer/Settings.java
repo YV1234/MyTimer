@@ -1,9 +1,11 @@
 package com.example.mytimer;
 
 import android.annotation.SuppressLint;
+import android.app.AlertDialog;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
+import android.database.sqlite.SQLiteDatabase;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -14,10 +16,11 @@ import android.widget.CompoundButton;
 import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
-import android.widget.Toast;
 import android.widget.ToggleButton;
 
 import androidx.fragment.app.Fragment;
+
+import java.util.Objects;
 
 public class Settings extends Fragment {
     private Switch inspectionTog;
@@ -27,6 +30,7 @@ public class Settings extends Fragment {
     private ToggleButton modeButton;
     private Button addOne;
     private Button minusOne;
+    private TextView resetButton;
 
 
     public Settings(){
@@ -39,12 +43,14 @@ public class Settings extends Fragment {
         View view =  inflater.inflate(R.layout.settings, container, false);
 
         inspectionTog = view.findViewById(R.id.inspectionTog);
+        resetButton = view.findViewById(R.id.resetButton);
         layoutTog = view.findViewById(R.id.layoutTog);
         sizeScram = view.findViewById(R.id.sizeBar);
         modeButton = view.findViewById(R.id.modeButton);
         sizeText = view.findViewById(R.id.titleSize);
         addOne = view.findViewById(R.id.addOne);
         minusOne = view.findViewById(R.id.minusOne);
+        DBHandler db = new DBHandler(getContext());
 
 
         SharedPreferences prefs = getActivity().getSharedPreferences("app_preferences", Context.MODE_PRIVATE);
@@ -170,6 +176,47 @@ public class Settings extends Fragment {
                 }
 
                 editor.apply();
+            }
+        });
+
+        resetButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                View dialogView = inflater.inflate(R.layout.delete_solve_dialog, null);
+                AlertDialog.Builder builder = new AlertDialog.Builder(requireActivity());
+                builder.setView(dialogView);
+
+                AlertDialog dialog = builder.create();
+                dialog.show();
+                Objects.requireNonNull(dialog.getWindow()).setBackgroundDrawableResource(android.R.color.transparent);
+
+                float density = getResources().getDisplayMetrics().density;
+                int width = (int) (294 * density);  // Convert dp to px for width
+                int height = (int) (165 * density); // Convert dp to px for height
+
+                // Set the dialog size (in pixels)
+                dialog.getWindow().setLayout(width, height);
+                dialog.getWindow().getDecorView().clearFocus();
+                TextView titleDel = dialog.findViewById(R.id.titleDel);
+                Button cancel = dialog.findViewById(R.id.cancel);
+                Button remove = dialog.findViewById(R.id.remove);
+                titleDel.setText("Reset DB?");
+                remove.setText("RESET");
+
+                cancel.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        dialog.dismiss();
+                    }
+                });
+
+                remove.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        db.resetDb();
+                        dialog.dismiss();
+                    }
+                });
             }
         });
 
