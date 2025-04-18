@@ -2,14 +2,13 @@
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/screenSettings"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/black"
     android:clickable="true"
     android:focusable="auto"
     tools:ignore="SpeakableTextPresentCheck">
-
-
 
 
     <Switch
@@ -104,7 +103,9 @@
         android:layout_width="match_parent"
         android:layout_height="73dp"
         android:background="@drawable/borderforsettings"
+        android:contentDescription="Change Mode"
         android:fontFamily="sans-serif-condensed-medium"
+        android:gravity="center"
         android:padding="10dp"
         android:text="ToggleButton"
         android:textOff="TYPING MODE"
@@ -196,6 +197,7 @@
         android:layout_width="match_parent"
         android:layout_height="103dp"
         android:background="@drawable/borderforsettings"
+        android:drawablePadding="0dp"
         android:fontFamily="sans-serif-condensed-medium"
         android:gravity="center"
         android:text="Prefrences"
@@ -208,6 +210,18 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintVertical_bias="0.003" />
+
+    <ImageView
+        android:id="@+id/imageView"
+        android:layout_width="39dp"
+        android:layout_height="39dp"
+        app:layout_constraintBottom_toBottomOf="@+id/textView"
+        app:layout_constraintEnd_toEndOf="@+id/textView"
+        app:layout_constraintHorizontal_bias="0.741"
+        app:layout_constraintStart_toStartOf="@+id/textView"
+        app:layout_constraintTop_toTopOf="@+id/textView"
+        app:layout_constraintVertical_bias="0.5"
+        app:srcCompat="@drawable/baseline_settings_24" />
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

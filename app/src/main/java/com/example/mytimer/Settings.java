@@ -10,6 +10,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CompoundButton;
@@ -34,6 +35,7 @@ public class Settings extends Fragment {
     private Switch averageTog;
     private SeekBar sizeScram;
     private TextView sizeText;
+    private View screen;
     private ToggleButton modeButton;
     private Button addOne;
     private Button minusOne;
@@ -53,11 +55,13 @@ public class Settings extends Fragment {
         sizeScram = view.findViewById(R.id.sizeBar);
         modeButton = view.findViewById(R.id.modeButton);
         sizeText = view.findViewById(R.id.titleSize);
+        screen = view.findViewById(R.id.screenSettings);
         addOne = view.findViewById(R.id.addOne);
         minusOne = view.findViewById(R.id.minusOne);
         DBHandler db = new DBHandler(getContext());
         Spinner spinner = view.findViewById(R.id.spinner);
         String[] options = {"Sound", "Vibrate", "Both", "None"};
+
 
         ArrayAdapter<String> adapter = new ArrayAdapter<>(getActivity(), R.layout.spinner_dropdown_item, options);
         adapter.setDropDownViewResource(R.layout.spinner_dropdown_item);
@@ -69,6 +73,14 @@ public class Settings extends Fragment {
         sizeText.setText("Scramble Size: " + prefs.getInt("sizeScram", 26));
         sizeScram.setProgress(prefs.getInt("sizeScram", 26));
 
+        String currentOpt = prefs.getString("inspectAlert", "None");
+
+        for(int i = 0 ; i<options.length ; i++) {
+            if(currentOpt.equals(options[i].toLowerCase())) {
+                spinner.setSelection(i);
+            }
+        }
+
         if(prefs.getBoolean("inspection", false)) {
             inspectionTog.setChecked(true);
             inspectionTog.setThumbTintList(ColorStateList.valueOf(Color.GREEN));
@@ -79,6 +91,7 @@ public class Settings extends Fragment {
             inspectionTog.setTrackTintList(ColorStateList.valueOf(Color.RED));
         }
 
+
         if(!prefs.getBoolean("showLayout", true)) {
             layoutTog.setChecked(false);
             layoutTog.setThumbTintList(ColorStateList.valueOf(Color.RED));
@@ -88,6 +101,7 @@ public class Settings extends Fragment {
         if(prefs.getBoolean("mode", true)) {
             modeButton.setChecked(true);
         }
+
 
 
         inspectionTog.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
@@ -139,6 +153,23 @@ public class Settings extends Fragment {
                 }
 
                 editor.apply();
+            }
+        });
+
+
+        spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                String selectedItem = spinner.getItemAtPosition(position).toString();
+
+                @SuppressLint("CommitPrefEdits") SharedPreferences.Editor editor = prefs.edit();
+                editor.putString("inspectAlert", selectedItem.toLowerCase());
+                editor.apply();
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+
             }
         });
 

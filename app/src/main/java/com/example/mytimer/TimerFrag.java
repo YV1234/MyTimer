@@ -1,11 +1,19 @@
 package com.example.mytimer;
+import static androidx.core.content.ContextCompat.getSystemService;
+
 import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.media.AudioManager;
+import android.media.MediaPlayer;
+import android.media.ToneGenerator;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
 import android.text.Editable;
 import android.text.InputFilter;
 import android.text.InputType;
@@ -58,11 +66,15 @@ public class TimerFrag extends Fragment {
     private boolean isTimerTouched = false;
     private boolean inspection = false;
     private boolean typing = false;
+    private Vibrator vibrator;
+    private boolean eightWarn = false;
+    private boolean twelveWarn = false;
     private boolean inspectionPlus = false;
     private boolean inspectionFinished = false;
     private boolean isInspecting = false;
     private boolean isTiming = false;
     private boolean updating = false;
+    private String inspectAlert;
     private GridLayout cubeLayout;
 
 
@@ -94,6 +106,7 @@ public class TimerFrag extends Fragment {
         button.setText(currentT);
         viewModel = new ViewModelProvider(requireActivity()).get(SharedViewModel.class);
         DBHandler db = new DBHandler(getContext());
+        vibrator = (Vibrator) requireActivity().getSystemService(Context.VIBRATOR_SERVICE);
         SharedPreferences prefs = getActivity().getSharedPreferences("app_preferences", Context.MODE_PRIVATE);
 
         if(!prefs.getBoolean("showLayout", true)) {
@@ -111,6 +124,8 @@ public class TimerFrag extends Fragment {
         } else if(typing) {
             inspectionButton.setVisibility(View.INVISIBLE);
         }
+
+        inspectAlert = prefs.getString("inspectAlert", "none");
 
         scramble.setTextSize(prefs.getInt("sizeScram", 26));
         inspecting.setVisibility(View.INVISIBLE);
@@ -138,7 +153,7 @@ public class TimerFrag extends Fragment {
             @Override
             public void onClick(View v) {
                 if(typing) {
-                    if(isInspecting) {
+                    if(isInspecting && !button.isPressed()) {
                         inspectionButton.setVisibility(View.VISIBLE);
                         inspecting.setVisibility(View.INVISIBLE);
                         inspectWatch.stop();
@@ -168,7 +183,7 @@ public class TimerFrag extends Fragment {
             @Override
             public boolean onTouch(View v, MotionEvent event) {
                 if(typing) {
-                    return true;
+                    return false;
                 }
 
                 if(isInspecting && !button.isPressed()) {
@@ -252,8 +267,16 @@ public class TimerFrag extends Fragment {
 
                 if(text.equals("8")) {
                     inspecting.setText("8 seconds!");
+                    if(!eightWarn) {
+                        whatAlert(inspectAlert);
+                    }
+                    eightWarn = true;
                 } else if(text.equals("12")) {
                     inspecting.setText("12 seconds!");
+                    if(!twelveWarn) {
+                        whatAlert(inspectAlert);
+                    }
+                    twelveWarn = true;
                 } else if(text.equals("15") || text.equals("16")) {
                     inspecting.setText("15 seconds!");
                     text = "+2";
@@ -274,6 +297,8 @@ public class TimerFrag extends Fragment {
             public void onWatchStop() {
                 inspecting.setVisibility(View.INVISIBLE);
                 inspecting.setText("Inspecting");
+                twelveWarn = false;
+                eightWarn = false;
             }
         });
 
@@ -1112,5 +1137,21 @@ public class TimerFrag extends Fragment {
         if(colorLetter == 'Y') return Color.YELLOW;
         if(colorLetter == 'O') return 0xFFFF9800; //orange
         else return Color.BLUE;
+    }
+
+    public void whatAlert(String whatInspectAlert) {
+        if(whatInspectAlert.equals("vibrate") || whatInspectAlert.equals("both")) {
+            long[] durations = {0, 300};
+            int[] amplitudes = {0, 255};
+            VibrationEffect effect = VibrationEffect.createWaveform(durations, amplitudes,  -1);
+            vibrator.vibrate(effect);
+        }
+
+        if(whatInspectAlert.equals("sound") || whatInspectAlert.equals("both")) {
+            MediaPlayer mp = MediaPlayer.create(requireContext(), R.raw.beep);
+            mp.setOnCompletionListener(MediaPlayer::release);
+            mp.start();
+
+        }
     }
 }

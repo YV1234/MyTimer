@@ -38,13 +38,15 @@ public class MainActivity extends AppCompatActivity {
         SharedPreferences prefs = getSharedPreferences("app_preferences", MODE_PRIVATE);
 
         if (!prefs.contains("is_first_time")) {
-
             SharedPreferences.Editor editor = prefs.edit();
             editor.putBoolean("inspection", false);
             editor.putInt("sizeScram", 26);
             editor.putBoolean("showLayout", true);
             editor.putBoolean("mode", true);
             editor.putBoolean("is_first_time", true);
+            editor.putBoolean("singleAlert", true);
+            editor.putBoolean("averageAlert", true);
+            editor.putString("inspectAlert", "none");
             editor.apply();
         }
 

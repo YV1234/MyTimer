@@ -19,6 +19,16 @@
         android:title="is_first_time"
         android:defaultValue="false" />
 
+    <SwitchPreferenceCompat
+        android:key="singleAlert"
+        android:title="singleAlert"
+        android:defaultValue="true" />
+
+    <SwitchPreferenceCompat
+        android:key="averageAlert"
+        android:title="averageAlert"
+        android:defaultValue="true" />
+
     <SeekBarPreference
         android:key="sizeScram"
         android:title="size"
@@ -26,5 +36,11 @@
         android:max="40"
         android:min="12"
         android:stepSize="2" />
+
+    <ListPrefrence
+        android:key="inspectAlert"
+        android:title="alertType"
+        android:defaultValue="none"
+        />
 
 </preferences>
