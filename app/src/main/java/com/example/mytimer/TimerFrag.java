@@ -33,9 +33,12 @@ import android.view.WindowManager;
 
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
+import java.util.ArrayList;
 import java.util.Objects;
 
 
@@ -76,7 +79,9 @@ public class TimerFrag extends Fragment {
     private boolean updating = false;
     private String inspectAlert;
     private GridLayout cubeLayout;
-
+    private ArrayList timeList;
+    TimeAdapter timeAdapter;
+    RecyclerView timeRecyclerView;
 
     public TimerFrag(){
         // require a empty public constructor
@@ -108,6 +113,13 @@ public class TimerFrag extends Fragment {
         DBHandler db = new DBHandler(getContext());
         vibrator = (Vibrator) requireActivity().getSystemService(Context.VIBRATOR_SERVICE);
         SharedPreferences prefs = getActivity().getSharedPreferences("app_preferences", Context.MODE_PRIVATE);
+        timeList = new ArrayList<>();
+        timeAdapter = new TimeAdapter(timeList);
+
+        View viewList = inflater.inflate(R.layout.times_list_frag, container, false);
+        timeRecyclerView = viewList.findViewById(R.id.recyclerView);
+        timeRecyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
+        timeRecyclerView.setAdapter(timeAdapter);
 
         if(!prefs.getBoolean("showLayout", true)) {
             cubeLayout.setVisibility(View.INVISIBLE);
@@ -435,6 +447,7 @@ public class TimerFrag extends Fragment {
                     new Handler().postDelayed(() -> {
                         //Toast.makeText(getActivity() , inspectionFinished + " " + inspectionPlus, Toast.LENGTH_SHORT).show();
                         db.addSolve(currentScr, saveTime, inspectionFinished, inspectionPlus);
+                        addSolveTime(saveTime);
                         inspectionFinished = false;
                         inspectionPlus = false;
                     }, 100);
@@ -1141,7 +1154,7 @@ public class TimerFrag extends Fragment {
 
     public void whatAlert(String whatInspectAlert) {
         if(whatInspectAlert.equals("vibrate") || whatInspectAlert.equals("both")) {
-            long[] durations = {0, 300};
+            long[] durations = {0, 400};
             int[] amplitudes = {0, 255};
             VibrationEffect effect = VibrationEffect.createWaveform(durations, amplitudes,  -1);
             vibrator.vibrate(effect);
@@ -1153,5 +1166,9 @@ public class TimerFrag extends Fragment {
             mp.start();
 
         }
+    }
+
+    private void addSolveTime(String time) {
+        timeAdapter.addTime(time);
     }
 }

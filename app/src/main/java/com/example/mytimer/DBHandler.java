@@ -7,6 +7,8 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
+import java.util.ArrayList;
+
 public class DBHandler extends SQLiteOpenHelper {
 
     // creating a constant variables for our database.
@@ -213,6 +215,29 @@ public class DBHandler extends SQLiteOpenHelper {
         SQLiteDatabase db = this.getWritableDatabase();
         db.execSQL("DELETE FROM solves");
         db.close();
+    }
+
+    @SuppressLint("Range")
+    public TimeAdapter resetRecycleView() {
+        ArrayList timeList = new ArrayList<>();
+        TimeAdapter timeAdapter = new TimeAdapter(timeList);
+        String result;
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = db.rawQuery("SELECT * FROM solves", null);
+
+        if(cursor.moveToFirst()) {
+            result = cursor.getString(cursor.getColumnIndex(TIME_COL));
+            timeAdapter.addTime(result);
+        } else {
+            return timeAdapter;
+        }
+
+        while(cursor.moveToNext()) {
+            result = cursor.getString(cursor.getColumnIndex(TIME_COL));
+            timeAdapter.addTime(result);
+        }
+        db.close();
+        return timeAdapter;
     }
 
 

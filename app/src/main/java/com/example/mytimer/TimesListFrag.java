@@ -20,6 +20,10 @@ import android.widget.Toast;
 
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import java.util.ArrayList;
 
 public class TimesListFrag extends Fragment {
     private Button cpyAo5;
@@ -28,6 +32,9 @@ public class TimesListFrag extends Fragment {
     private Button cpyAo100;
     private Button shareButton;
     private Button cpySingle;
+    private ArrayList timeList;
+    TimeAdapter timeAdapter;
+    RecyclerView timeRecyclerView;
     public TimesListFrag(){
         // require a empty public constructor
     }
@@ -44,6 +51,13 @@ public class TimesListFrag extends Fragment {
         cpySingle = view.findViewById(R.id.cpySingle);
         shareButton = view.findViewById(R.id.shareButton);
         DBHandler db = new DBHandler(getContext());
+
+
+        timeAdapter = db.resetRecycleView();
+
+        timeRecyclerView = view.findViewById(R.id.recyclerView);
+        timeRecyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
+        timeRecyclerView.setAdapter(timeAdapter);
 
         cpySingle.setOnClickListener(new View.OnClickListener() {
             @SuppressLint("SetTextI18n")
@@ -94,6 +108,7 @@ public class TimesListFrag extends Fragment {
             @Override
             public void onClick(View v) {
                 getAverageOfNum(50, cpyAo50);
+                timeAdapter.addTime("nay");
             }
         });
 
