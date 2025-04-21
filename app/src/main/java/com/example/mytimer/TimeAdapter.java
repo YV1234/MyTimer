@@ -13,17 +13,21 @@ import java.util.List;
 public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder> {
 
     private List<String> times;
+    private List<String> dates;
 
-    public TimeAdapter(List<String> times) {
+    public TimeAdapter(List<String> times, List<String> dates) {
         this.times = times;
+        this.dates = dates;
     }
 
     public static class TimeViewHolder extends RecyclerView.ViewHolder {
         TextView textTime;
+        TextView dateText;
 
         public TimeViewHolder(View itemView) {
             super(itemView);
             textTime = itemView.findViewById(R.id.textTime);
+            dateText = itemView.findViewById(R.id.dateText);
         }
     }
 
@@ -38,6 +42,7 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
     @Override
     public void onBindViewHolder(@NonNull TimeViewHolder holder, int position) {
         holder.textTime.setText(times.get(position));
+        holder.dateText.setText(dates.get(position));
     }
 
     @Override
@@ -45,9 +50,9 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
         return times.size();
     }
 
-    // Optional: Add a method to update list
-    public void addTime(String time) {
+    public void addTime(String time, String date) {
         times.add(0, time); // newest on top
+        dates.add(0, date);
         notifyItemInserted(0);
     }
 }

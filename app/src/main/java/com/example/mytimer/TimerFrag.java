@@ -79,9 +79,6 @@ public class TimerFrag extends Fragment {
     private boolean updating = false;
     private String inspectAlert;
     private GridLayout cubeLayout;
-    private ArrayList timeList;
-    TimeAdapter timeAdapter;
-    RecyclerView timeRecyclerView;
 
     public TimerFrag(){
         // require a empty public constructor
@@ -113,13 +110,6 @@ public class TimerFrag extends Fragment {
         DBHandler db = new DBHandler(getContext());
         vibrator = (Vibrator) requireActivity().getSystemService(Context.VIBRATOR_SERVICE);
         SharedPreferences prefs = getActivity().getSharedPreferences("app_preferences", Context.MODE_PRIVATE);
-        timeList = new ArrayList<>();
-        timeAdapter = new TimeAdapter(timeList);
-
-        View viewList = inflater.inflate(R.layout.times_list_frag, container, false);
-        timeRecyclerView = viewList.findViewById(R.id.recyclerView);
-        timeRecyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
-        timeRecyclerView.setAdapter(timeAdapter);
 
         if(!prefs.getBoolean("showLayout", true)) {
             cubeLayout.setVisibility(View.INVISIBLE);
@@ -447,7 +437,6 @@ public class TimerFrag extends Fragment {
                     new Handler().postDelayed(() -> {
                         //Toast.makeText(getActivity() , inspectionFinished + " " + inspectionPlus, Toast.LENGTH_SHORT).show();
                         db.addSolve(currentScr, saveTime, inspectionFinished, inspectionPlus);
-                        addSolveTime(saveTime);
                         inspectionFinished = false;
                         inspectionPlus = false;
                     }, 100);
@@ -1166,9 +1155,5 @@ public class TimerFrag extends Fragment {
             mp.start();
 
         }
-    }
-
-    private void addSolveTime(String time) {
-        timeAdapter.addTime(time);
     }
 }

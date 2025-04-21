@@ -23,6 +23,7 @@ public class DBHandler extends SQLiteOpenHelper {
 
     // below variable id for our course duration column.
     private static final String ID_COL = "id";
+    private static final String DATE_COL = "date";
 
     // below variable is for our course name column
     private static final String SCR_COL = "scramble";
@@ -52,7 +53,8 @@ public class DBHandler extends SQLiteOpenHelper {
                 + SCR_COL + " TEXT, "
                 + TIME_COL + " TEXT, "
                 + DNF_COL + " INTEGER, "
-                + PLUS2_COL + " INTEGER)";
+                + PLUS2_COL + " INTEGER, "
+                + DATE_COL + " TEXT DEFAULT (datetime('now','localtime'))) ";
 
         // at last we are calling a exec sql 
         // method to execute above sql query
@@ -220,21 +222,27 @@ public class DBHandler extends SQLiteOpenHelper {
     @SuppressLint("Range")
     public TimeAdapter resetRecycleView() {
         ArrayList timeList = new ArrayList<>();
-        TimeAdapter timeAdapter = new TimeAdapter(timeList);
+        ArrayList datesList = new ArrayList<>();
+        TimeAdapter timeAdapter = new TimeAdapter(timeList, datesList);
         String result;
+        String date;
         SQLiteDatabase db = this.getReadableDatabase();
         Cursor cursor = db.rawQuery("SELECT * FROM solves", null);
 
         if(cursor.moveToFirst()) {
             result = cursor.getString(cursor.getColumnIndex(TIME_COL));
-            timeAdapter.addTime(result);
+            date = cursor.getString(cursor.getColumnIndex(DATE_COL));
+            date = extractDate(date);
+            timeAdapter.addTime(result, date);
         } else {
             return timeAdapter;
         }
 
         while(cursor.moveToNext()) {
             result = cursor.getString(cursor.getColumnIndex(TIME_COL));
-            timeAdapter.addTime(result);
+            date = cursor.getString(cursor.getColumnIndex(DATE_COL));
+            date = extractDate(date);
+            timeAdapter.addTime(result, date);
         }
         db.close();
         return timeAdapter;
@@ -554,6 +562,13 @@ public class DBHandler extends SQLiteOpenHelper {
         }
 
         return average;
+    }
 
+    public String extractDate(String date) {
+        String finalDate = "";
+
+        finalDate += "" + date.charAt(5) + date.charAt(6) + "/" + date.charAt(8) + date.charAt(9);
+
+        return finalDate;
     }
 }

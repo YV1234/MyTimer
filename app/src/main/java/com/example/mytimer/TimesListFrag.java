@@ -20,6 +20,7 @@ import android.widget.Toast;
 
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -56,7 +57,7 @@ public class TimesListFrag extends Fragment {
         timeAdapter = db.resetRecycleView();
 
         timeRecyclerView = view.findViewById(R.id.recyclerView);
-        timeRecyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
+        timeRecyclerView.setLayoutManager(new GridLayoutManager(requireContext(), 3));
         timeRecyclerView.setAdapter(timeAdapter);
 
         cpySingle.setOnClickListener(new View.OnClickListener() {
@@ -108,7 +109,6 @@ public class TimesListFrag extends Fragment {
             @Override
             public void onClick(View v) {
                 getAverageOfNum(50, cpyAo50);
-                timeAdapter.addTime("nay");
             }
         });
 
