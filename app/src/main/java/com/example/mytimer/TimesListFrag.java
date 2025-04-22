@@ -54,7 +54,7 @@ public class TimesListFrag extends Fragment {
         DBHandler db = new DBHandler(getContext());
 
 
-        timeAdapter = db.resetRecycleView();
+        timeAdapter = db.resetRecycleView(getContext());
 
         timeRecyclerView = view.findViewById(R.id.recyclerView);
         timeRecyclerView.setLayoutManager(new GridLayoutManager(requireContext(), 3));

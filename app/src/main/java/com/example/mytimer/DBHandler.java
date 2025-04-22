@@ -220,20 +220,31 @@ public class DBHandler extends SQLiteOpenHelper {
     }
 
     @SuppressLint("Range")
-    public TimeAdapter resetRecycleView() {
-        ArrayList timeList = new ArrayList<>();
-        ArrayList datesList = new ArrayList<>();
-        TimeAdapter timeAdapter = new TimeAdapter(timeList, datesList);
+    public TimeAdapter resetRecycleView(Context context) {
+        ArrayList solvesList = new ArrayList<>();
+        TimeAdapter timeAdapter = new TimeAdapter(solvesList, context);
         String result;
         String date;
+        String hour;
+        String year;
+        String scramble;
+        int dnf;
+        int plus;
         SQLiteDatabase db = this.getReadableDatabase();
         Cursor cursor = db.rawQuery("SELECT * FROM solves", null);
 
         if(cursor.moveToFirst()) {
             result = cursor.getString(cursor.getColumnIndex(TIME_COL));
             date = cursor.getString(cursor.getColumnIndex(DATE_COL));
+            hour = extractHour(date);
+            year = extractYear(date);
             date = extractDate(date);
-            timeAdapter.addTime(result, date);
+            scramble = cursor.getString(cursor.getColumnIndex(SCR_COL));
+            dnf = cursor.getInt(cursor.getColumnIndex(DNF_COL));
+            plus = cursor.getInt(cursor.getColumnIndex(PLUS2_COL));
+
+            Solve solve = new Solve(result,scramble, date, hour, year, dnf, plus);
+            timeAdapter.addTime(solve);
         } else {
             return timeAdapter;
         }
@@ -241,8 +252,15 @@ public class DBHandler extends SQLiteOpenHelper {
         while(cursor.moveToNext()) {
             result = cursor.getString(cursor.getColumnIndex(TIME_COL));
             date = cursor.getString(cursor.getColumnIndex(DATE_COL));
+            hour = extractHour(date);
+            year = extractYear(date);
             date = extractDate(date);
-            timeAdapter.addTime(result, date);
+            scramble = cursor.getString(cursor.getColumnIndex(SCR_COL));
+            dnf = cursor.getInt(cursor.getColumnIndex(DNF_COL));
+            plus = cursor.getInt(cursor.getColumnIndex(PLUS2_COL));
+
+            Solve solve = new Solve(result,scramble, date, hour, year, dnf, plus);
+            timeAdapter.addTime(solve);
         }
         db.close();
         return timeAdapter;
@@ -567,8 +585,35 @@ public class DBHandler extends SQLiteOpenHelper {
     public String extractDate(String date) {
         String finalDate = "";
 
-        finalDate += "" + date.charAt(5) + date.charAt(6) + "/" + date.charAt(8) + date.charAt(9);
+        finalDate = "" + date.charAt(5) + date.charAt(6) + "/" + date.charAt(8) + date.charAt(9);
 
         return finalDate;
+    }
+
+    public String extractHour(String date) {
+        String hour;
+        String minutes;
+        String finalHour;
+
+        if(date.charAt(11) == '0') {
+            hour = "" + date.charAt(12);
+        } else {
+            hour = "" + date.charAt(11) + date.charAt(12);
+        }
+
+        minutes = "" + date.charAt(14) + date.charAt(15);
+        finalHour = hour + ":" + minutes;
+
+        return finalHour;
+    }
+
+    public String extractYear(String date) {
+        String year = "";
+
+        for(int i = 0 ; i < 4 ; i++) {
+            year += "" + date.charAt(i);
+        }
+
+        return year;
     }
 }

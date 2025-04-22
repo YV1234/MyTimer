@@ -17,7 +17,6 @@
             android:layout_height="wrap_content"
             android:layout_gravity="top|start"
             android:fontFamily="@font/roboto_medium"
-            android:text="Apr 20"
             android:textSize="10sp"
             android:textColor="@android:color/white"
             android:padding="4dp"/>
