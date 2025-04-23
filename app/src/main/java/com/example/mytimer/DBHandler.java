@@ -595,7 +595,7 @@ public class DBHandler extends SQLiteOpenHelper {
         String minutes;
         String finalHour;
 
-        if(date.charAt(11) == '0') {
+        if(date.charAt(11) == '0' && date.charAt(12) != '0') {
             hour = "" + date.charAt(12);
         } else {
             hour = "" + date.charAt(11) + date.charAt(12);
