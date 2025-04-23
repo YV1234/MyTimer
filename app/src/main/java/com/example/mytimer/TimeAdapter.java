@@ -3,17 +3,24 @@ package com.example.mytimer;
 import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.content.Context;
+import android.graphics.Color;
+import android.graphics.drawable.Drawable;
+import android.media.ImageReader;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.GridLayout;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Timer;
 
 public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder> {
 
@@ -27,11 +34,13 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
     public static class TimeViewHolder extends RecyclerView.ViewHolder {
         TextView textTime;
         TextView dateText;
+        ImageView plusImage;
 
         public TimeViewHolder(View itemView) {
             super(itemView);
             textTime = itemView.findViewById(R.id.textTime);
             dateText = itemView.findViewById(R.id.dateText);
+            plusImage = itemView.findViewById(R.id.plus2item);
         }
     }
 
@@ -47,6 +56,18 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
     public void onBindViewHolder(@NonNull TimeViewHolder holder, @SuppressLint("RecyclerView") int position) {
         holder.textTime.setText(solves.get(position).getTime());
         holder.dateText.setText(solves.get(position).getDate());
+        int isDnf = solves.get(position).getDnf();
+        int isPlus = solves.get(position).getPlus();
+
+        if(isPlus == 1) {
+            holder.plusImage.setVisibility(View.VISIBLE);
+        } else {
+            holder.plusImage.setVisibility(View.INVISIBLE);
+        }
+
+        if(isDnf == 1) {
+            holder.textTime.setText("DNF");
+        }
 
         holder.textTime.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -56,24 +77,47 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
                 View dialogView = inflater.inflate(R.layout.time_list_solve, null);
                 TextView popUpTime = dialogView.findViewById(R.id.currentTime);
                 TextView popUpDate = dialogView.findViewById(R.id.dateSolve);
+                TextView dnfing = dialogView.findViewById(R.id.dnfIcon);
+                ImageView plusing = dialogView.findViewById(R.id.timePlusIcon);
+                GridLayout cubeLayout = dialogView.findViewById(R.id.cubeLayoutList);
                 TextView popUpScramble = dialogView.findViewById(R.id.scramblePop);
+                Scramble scrambler = new Scramble();
                 AlertDialog.Builder builder = new AlertDialog.Builder(context);
                 builder.setView(dialogView);
-
+                scrambler.generate(curSolve.getScramble());
                 AlertDialog dialog = builder.create();
                 popUpTime.setText(curSolve.getTime());
                 popUpDate.setText(curSolve.getDate() + " " + curSolve.getYear() + "\n" + curSolve.getHour());
                 popUpScramble.setText(curSolve.getScramble());
+                if(isDnf == 0) {
+                    dnfing.setVisibility(View.INVISIBLE);
+                }
+
+                if(isPlus == 0) {
+                    plusing.setVisibility(View.INVISIBLE);
+                }
+
                 dialog.show();
                 Objects.requireNonNull(dialog.getWindow()).setBackgroundDrawableResource(android.R.color.transparent);
                 float density = context.getResources().getDisplayMetrics().density;
-                int width = (int) (294 * density);  // Convert dp to px for width
-                int height = (int) (165 * density); // Convert dp to px for height
+                int width = (int) (320 * density);  // Convert dp to px for width
+//                int height = (int) (165 * density); // Convert dp to px for height
 
                 // Set the dialog size (in pixels)
-                dialog.getWindow().setLayout(width, height);
+                dialog.getWindow().setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
                 dialog.getWindow().getDecorView().clearFocus();
 
+                popUpScramble.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        createLayout(scrambler, dialogView);
+                        if(cubeLayout.getVisibility() == View.GONE) {
+                            cubeLayout.setVisibility(View.VISIBLE);
+                        } else {
+                            cubeLayout.setVisibility(View.GONE);
+                        }
+                    }
+                });
             }
         });
     }
@@ -87,4 +131,78 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
         solves.add(0, solve); // newest on top
         notifyItemInserted(0);
     }
+
+    public void createLayout(Scramble scrambler, View itemView) {
+
+        char[] faceU = scrambler.faceU1;
+        char[] faceU2 = scrambler.faceU2;
+        char[] faceU3 = scrambler.faceU3;
+        char[] faceR = scrambler.faceR1;
+        char[] faceR2 = scrambler.faceR2;
+        char[] faceR3 = scrambler.faceR3;
+        char[] faceF = scrambler.faceF1;
+        char[] faceF2 = scrambler.faceF2;
+        char[] faceF3 = scrambler.faceF3;
+
+        if (faceF == null) return;
+
+        View stickerU1 = itemView.findViewById(R.id.U1);
+        View stickerU2 = itemView.findViewById(R.id.U2);
+        View stickerU3 = itemView.findViewById(R.id.U3);
+        View stickerU4 = itemView.findViewById(R.id.U4);
+        View[] Uface = new View[]{stickerU1, stickerU2, stickerU3, stickerU4};
+        View stickerR1 = itemView.findViewById(R.id.R1);
+        View stickerR2 = itemView.findViewById(R.id.R2);
+        View stickerR3 = itemView.findViewById(R.id.R3);
+        View stickerR4 = itemView.findViewById(R.id.R4);
+        View[] Rface = new View[]{stickerR1, stickerR2, stickerR3, stickerR4};
+        View stickerF1 = itemView.findViewById(R.id.F1);
+        View stickerF2 = itemView.findViewById(R.id.F2);
+        View stickerF3 = itemView.findViewById(R.id.F3);
+        View stickerF4 = itemView.findViewById(R.id.F4);
+        View[] Fface = new View[]{stickerF1, stickerF2, stickerF3, stickerF4};
+        View stickerD1 = itemView.findViewById(R.id.D1);
+        View stickerD2 = itemView.findViewById(R.id.D2);
+        View stickerD4 = itemView.findViewById(R.id.D4);
+        View stickerB1 = itemView.findViewById(R.id.B1);
+        View stickerB2 = itemView.findViewById(R.id.B2);
+        View stickerB4 = itemView.findViewById(R.id.B4);
+        View stickerL1 = itemView.findViewById(R.id.L1);
+        View stickerL2 = itemView.findViewById(R.id.L2);
+        View stickerL4 = itemView.findViewById(R.id.L4);
+
+        View[] U2face = new View[]{stickerF1, stickerL1, stickerB4, stickerR2};
+        View[] U3face = new View[]{stickerF4, stickerL2, stickerB1, stickerR1};
+        View[] F2face = new View[]{stickerU1, stickerR4, stickerD2, stickerL1};
+        View[] F3face = new View[]{stickerU4, stickerR1, stickerD1, stickerL4};
+        View[] R2face = new View[]{stickerU1, stickerB1, stickerD4, stickerF2};
+        View[] R3face = new View[]{stickerU4, stickerB2, stickerD1, stickerF1};
+
+        Context context = itemView.getContext();
+
+        for (int i = 0; i < 4; i++) {
+            Uface[i].setBackground(whichColorDrawable(context, faceU[i]));
+            Rface[i].setBackground(whichColorDrawable(context, faceR[i]));
+            Fface[i].setBackground(whichColorDrawable(context, faceF[i]));
+            U2face[i].setBackground(whichColorDrawable(context, faceU2[i]));
+            U3face[i].setBackground(whichColorDrawable(context, faceU3[i]));
+            F2face[i].setBackground(whichColorDrawable(context, faceF2[i]));
+            F3face[i].setBackground(whichColorDrawable(context, faceF3[i]));
+            R2face[i].setBackground(whichColorDrawable(context, faceR2[i]));
+            R3face[i].setBackground(whichColorDrawable(context, faceR3[i]));
+        }
+    }
+
+
+    public Drawable whichColorDrawable(Context context, char colorLetter) {
+        switch (colorLetter) {
+            case 'W': return ContextCompat.getDrawable(context, R.drawable.border_sticker_white);
+            case 'G': return ContextCompat.getDrawable(context, R.drawable.border_sticker_green);
+            case 'R': return ContextCompat.getDrawable(context, R.drawable.border_sticker_red);
+            case 'Y': return ContextCompat.getDrawable(context, R.drawable.border_sticker_yellow);
+            case 'O': return ContextCompat.getDrawable(context, R.drawable.border_sticker_orange);
+            default:  return ContextCompat.getDrawable(context, R.drawable.border_sticker_blue);
+        }
+    }
+
 }

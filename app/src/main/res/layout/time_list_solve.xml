@@ -3,28 +3,20 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/AddTimeLay"
-    android:layout_width="294dp"
-    android:layout_height="165dp"
+    android:layout_width="320dp"
+    android:layout_height="wrap_content"
     android:background="@drawable/time_list_bg"
     android:focusable="true"
     android:visibility="visible"
-    app:layout_constraintBottom_toBottomOf="parent"
-    app:layout_constraintEnd_toEndOf="parent"
-    app:layout_constraintHorizontal_bias="0.495"
-    app:layout_constraintStart_toStartOf="parent"
-    app:layout_constraintTop_toTopOf="parent"
-    app:layout_constraintVertical_bias="0.311"
     tools:ignore="HardcodedText,MissingConstraints">
 
     <TextView
         android:id="@+id/currentTime"
-        android:layout_width="match_parent"
-        android:layout_height="70dp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
         android:layout_alignParentTop="true"
-        android:layout_marginTop="20dp"
-        android:gravity="start|top"
-        android:background="@drawable/gray_line"
-        android:paddingStart="10dp"
+        android:layout_marginTop="13dp"
+        android:paddingHorizontal="10dp"
         android:text=""
         android:textColor="@color/black"
         android:textSize="24sp"
@@ -32,13 +24,13 @@
 
     <TextView
         android:id="@+id/dateSolve"
-        android:layout_width="match_parent"
-        android:layout_height="70dp"
-        android:layout_alignParentTop="true"
-        android:layout_marginTop="17dp"
-        android:gravity="end|top"
-        android:paddingEnd="10dp"
-        android:paddingBottom="5dp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentEnd="true"
+        android:layout_alignTop="@id/currentTime"
+        android:layout_marginEnd="10dp"
+        android:drawableStart="@drawable/baseline_calendar_month_24"
+        android:drawablePadding="6dp"
         android:text=""
         android:textColor="@color/gray"
         android:textSize="12sp" />
@@ -46,42 +38,317 @@
     <TextView
         android:id="@+id/scramblePop"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:drawablePadding="10dp"
-        android:gravity="center"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/currentTime"
+        android:layout_marginTop="14dp"
+        android:drawableStart="@drawable/baseline_casino_24"
+        android:drawableEnd="@drawable/baseline_keyboard_arrow_down_24"
+        android:drawablePadding="12dp"
+        android:padding="16dp"
+        android:text=""
+        android:textAlignment="textStart"
         android:textColor="@color/black"
-        android:textSize="18sp"
-        android:textStyle="" />
+        android:textSize="16sp" />
 
     <ImageView
-        android:id="@+id/imageView3"
-        android:layout_width="40dp"
-        android:layout_height="wrap_content"
-        android:layout_alignParentTop="true"
-        android:layout_alignParentEnd="true"
-        android:layout_marginTop="22dp"
-        android:layout_marginEnd="73dp"
-        android:foregroundGravity="top"
-        app:srcCompat="@drawable/baseline_calendar_month_24" />
+        android:id="@+id/scrambleBottomLine"
+        android:layout_width="match_parent"
+        android:layout_height="2dp"
+        android:layout_below="@id/cubeLayoutList"
+        android:layout_marginTop="0dp"
+        android:scaleType="fitXY"
+        android:src="@drawable/gray_line" />
+
 
     <ImageView
-        android:id="@+id/imageView4"
-        android:layout_width="44dp"
-        android:layout_height="wrap_content"
-        android:layout_alignParentStart="true"
-        android:layout_alignParentTop="true"
-        android:layout_marginStart="0dp"
-        android:layout_marginTop="72dp"
-        app:srcCompat="@drawable/baseline_casino_24" />
+        android:id="@+id/timeBottomLine"
+        android:layout_width="match_parent"
+        android:layout_height="2dp"
+        android:layout_below="@id/currentTime"
+        android:layout_marginTop="10dp"
+        android:scaleType="fitXY"
+        android:src="@drawable/gray_line" />
 
-    <ImageView
-        android:id="@+id/imageView5"
-        android:layout_width="44dp"
-        android:layout_height="wrap_content"
-        android:layout_alignParentTop="true"
-        android:layout_alignParentEnd="true"
-        android:layout_marginTop="72dp"
+    <ImageButton
+        android:layout_width="50dp"
+        android:layout_height="50dp"
+        android:layout_below="@id/scrambleBottomLine"
+        android:backgroundTint="@color/white"
+        android:src="@drawable/baseline_more_horiz_24"
+        tools:ignore="SpeakableTextPresentCheck" />
+
+    <ImageButton
+        android:layout_width="50dp"
+        android:layout_height="50dp"
+        android:layout_below="@id/scrambleBottomLine"
         android:layout_marginEnd="0dp"
-        app:srcCompat="@drawable/baseline_keyboard_arrow_down_24" />
+        android:layout_toStartOf="@+id/imageButton"
+        android:backgroundTint="@color/white"
+        android:src="@drawable/baseline_insert_comment_24"
+        tools:ignore="SpeakableTextPresentCheck" />
+
+    <ImageButton
+        android:id="@+id/imageButton"
+        android:layout_width="50dp"
+        android:layout_height="50dp"
+        android:layout_below="@id/scrambleBottomLine"
+        android:layout_alignParentEnd="true"
+        android:layout_marginEnd="0dp"
+        android:backgroundTint="@color/white"
+        android:src="@drawable/baseline_outlined_flag_24"
+        tools:ignore="SpeakableTextPresentCheck" />
+
+    <ImageView
+        android:id="@+id/timePlusIcon"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignBottom="@id/currentTime"
+        android:layout_toEndOf="@id/currentTime"
+        android:paddingBottom="3dp"
+        android:src="@drawable/baseline_exposure_plus_2_24" />
+
+    <TextView
+        android:id="@+id/dnfIcon"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignBottom="@id/currentTime"
+        android:layout_toEndOf="@id/currentTime"
+        android:text="DNF"
+        android:paddingBottom="3dp"
+        android:textColor="@color/red"
+        android:textStyle="bold"
+        android:textSize="12sp" />
+
+    <GridLayout
+        android:id="@+id/cubeLayoutList"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/scramblePop"
+        android:layout_centerHorizontal="true"
+        android:paddingBottom="10dp"
+        android:columnCount="8"
+        android:rowCount="9"
+        android:visibility="gone"
+        tools:ignore="MissingConstraints">
+
+        <View
+            android:id="@+id/U1"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_row="3"
+            android:layout_column="3"
+            android:layout_margin="1dp"
+            android:background="@drawable/border_sticker_white" />
+
+        <View
+            android:id="@+id/U2"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_row="3"
+            android:layout_column="2"
+            android:layout_margin="1dp"
+            android:background="@drawable/border_sticker_white" />
+
+        <View
+            android:id="@+id/U3"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_row="2"
+            android:layout_column="2"
+            android:layout_margin="1dp"
+            android:background="@drawable/border_sticker_white" />
+
+        <View
+            android:id="@+id/U4"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_row="2"
+            android:layout_column="3"
+            android:layout_margin="1dp"
+            android:background="@drawable/border_sticker_white" />
+
+        <View
+            android:id="@+id/F2"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_row="5"
+            android:layout_column="3"
+            android:layout_margin="1dp"
+            android:background="@drawable/border_sticker_green" />
+
+        <View
+            android:id="@+id/F3"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_row="5"
+            android:layout_column="2"
+            android:layout_margin="1dp"
+            android:background="@drawable/border_sticker_green" />
+
+        <View
+            android:id="@+id/F4"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_row="4"
+            android:layout_column="2"
+            android:layout_margin="1dp"
+            android:background="@drawable/border_sticker_green" />
+
+        <View
+            android:id="@+id/F1"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_row="4"
+            android:layout_column="3"
+            android:layout_margin="1dp"
+            android:background="@drawable/border_sticker_green" />
+
+
+        <View
+            android:id="@+id/R1"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_row="4"
+            android:layout_column="4"
+            android:layout_margin="1dp"
+            android:background="@drawable/border_sticker_red" />
+
+        <View
+            android:id="@+id/R2"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_row="4"
+            android:layout_column="5"
+            android:layout_margin="1dp"
+            android:background="@drawable/border_sticker_red" />
+
+        <View
+            android:id="@+id/R3"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_row="5"
+            android:layout_column="5"
+            android:layout_margin="1dp"
+            android:background="@drawable/border_sticker_red" />
+
+        <View
+            android:id="@+id/R4"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_row="5"
+            android:layout_column="4"
+            android:layout_margin="1dp"
+            android:background="@drawable/border_sticker_red" />
+
+
+        <View
+            android:id="@+id/L1"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_row="4"
+            android:layout_column="1"
+            android:layout_margin="1dp"
+            android:background="@drawable/border_sticker_orange" />
+
+        <View
+            android:id="@+id/L4"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_row="5"
+            android:layout_column="1"
+            android:layout_margin="1dp"
+            android:background="@drawable/border_sticker_orange" />
+
+        <View
+            android:id="@+id/coreL3"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_row="5"
+            android:layout_column="0"
+            android:layout_margin="1dp"
+            android:background="@drawable/border_sticker_orange" />
+
+        <View
+            android:id="@+id/L2"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_row="4"
+            android:layout_column="0"
+            android:layout_margin="1dp"
+            android:background="@drawable/border_sticker_orange" />
+
+        <View
+            android:id="@+id/B1"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_row="4"
+            android:layout_column="6"
+            android:layout_margin="1dp"
+            android:background="@drawable/border_sticker_blue" />
+
+        <View
+            android:id="@+id/B4"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_row="4"
+            android:layout_column="7"
+            android:layout_margin="1dp"
+            android:background="@drawable/border_sticker_blue" />
+
+        <View
+            android:id="@+id/coreB3"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_row="5"
+            android:layout_column="7"
+            android:layout_margin="1dp"
+            android:background="@drawable/border_sticker_blue" />
+
+        <View
+            android:id="@+id/B2"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_row="5"
+            android:layout_column="6"
+            android:layout_margin="1dp"
+            android:background="@drawable/border_sticker_blue" />
+
+        <View
+            android:id="@+id/D1"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_row="6"
+            android:layout_column="3"
+            android:layout_margin="1dp"
+            android:background="@drawable/border_sticker_yellow" />
+
+        <View
+            android:id="@+id/D4"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_row="7"
+            android:layout_column="3"
+            android:layout_margin="1dp"
+            android:background="@drawable/border_sticker_yellow" />
+
+        <View
+            android:id="@+id/coreD3"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_row="7"
+            android:layout_column="2"
+            android:layout_margin="1dp"
+            android:background="@drawable/border_sticker_yellow" />
+
+        <View
+            android:id="@+id/D2"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_row="6"
+            android:layout_column="2"
+            android:layout_margin="1dp"
+            android:background="@drawable/border_sticker_yellow" />
+
+    </GridLayout>
 
 </RelativeLayout>

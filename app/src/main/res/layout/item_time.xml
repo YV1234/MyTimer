@@ -17,18 +17,26 @@
             android:layout_height="wrap_content"
             android:layout_gravity="top|start"
             android:fontFamily="@font/roboto_medium"
-            android:textSize="10sp"
+            android:padding="4dp"
             android:textColor="@android:color/white"
-            android:padding="4dp"/>
+            android:textSize="10sp" />
 
         <TextView
             android:id="@+id/textTime"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:gravity="center"
             android:fontFamily="@font/roboto_medium"
-            android:textSize="16sp"
-            android:textColor="@android:color/white" />
+            android:gravity="center"
+            android:textColor="@android:color/white"
+            android:textSize="16sp" />
+
+        <ImageView
+            android:id="@+id/plus2item"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:src="@drawable/baseline_exposure_plus_2_24"
+            android:padding="4dp"
+            android:layout_gravity="top|end"/>
     </FrameLayout>
 </LinearLayout>
 

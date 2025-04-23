@@ -1057,7 +1057,7 @@ public class TimerFrag extends Fragment {
         return finalResult;
     }
 
-    private void createLayout(Scramble scrambler) {
+    public void createLayout(Scramble scrambler) {
 
         char[] faceU = scrambler.faceU1;
         char[] faceU2 = scrambler.faceU2;
@@ -1132,7 +1132,7 @@ public class TimerFrag extends Fragment {
 
     }
 
-    private int whichColor(char colorLetter) {
+    public int whichColor(char colorLetter) {
         if(colorLetter == 'W') return Color.WHITE;
         if(colorLetter == 'G') return Color.GREEN;
         if(colorLetter == 'R') return Color.RED;
