@@ -1,8 +1,10 @@
 package com.example.mytimer;
 import android.annotation.SuppressLint;
 import android.content.SharedPreferences;
+import android.content.res.Resources;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
+import android.view.ViewGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -13,6 +15,8 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.lifecycle.ViewModelStoreOwner;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
@@ -34,10 +38,15 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
-
+        SharedViewModel viewModel = new ViewModelProvider(this).get(SharedViewModel.class);
         SharedPreferences prefs = getSharedPreferences("app_preferences", MODE_PRIVATE);
 
+
+        viewModel.setDeletedLast(false);
+
         if (!prefs.contains("is_first_time")) {
+            prefs.edit().clear().apply();
+            this.deleteDatabase("timeList");
             SharedPreferences.Editor editor = prefs.edit();
             editor.putBoolean("inspection", false);
             editor.putInt("sizeScram", 26);
@@ -61,6 +70,14 @@ public class MainActivity extends AppCompatActivity {
         }
 
         navigation = findViewById(R.id.bottomNavigationView);
+        ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) navigation.getLayoutParams();
+
+        int screenHeight = Resources.getSystem().getDisplayMetrics().heightPixels;
+        int navHeight = (int) (64 * getResources().getDisplayMetrics().density);
+
+
+        params.topMargin = screenHeight - navHeight;
+        navigation.setLayoutParams(params);
 
         navigation.setOnItemSelectedListener(item -> {
             Fragment selectedFragment = null;

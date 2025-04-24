@@ -246,6 +246,8 @@ public class TimerFrag extends Fragment {
                     if(!running[0] || isInspecting) {
                         button.setTextColor(Color.YELLOW);
                         if(!isInspecting) button.setText("0.00");
+                    } else if (isTiming) {
+                        button.performClick();
                     }
                 }
 
@@ -837,7 +839,8 @@ public class TimerFrag extends Fragment {
                 }
 
                 button.setText(lastTime);
-                if(db.getSolvesCount() == 0) {
+                if(db.getSolvesCount() == 0 || viewModel.getDeletedLast().getValue()) {
+                    currentT = "0.00";
                     button.setText("0.00");
                 }
 

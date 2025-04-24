@@ -3,21 +3,30 @@ package com.example.mytimer;
 import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.content.Context;
+import android.content.ContextWrapper;
+import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.media.ImageReader;
+import android.os.Build;
+import android.view.ContextThemeWrapper;
 import android.view.LayoutInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.GridLayout;
+import android.widget.ImageButton;
 import android.widget.ImageView;
+import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.RequiresApi;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Objects;
 import java.util.Timer;
@@ -73,12 +82,16 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
             @Override
             public void onClick(View v) {
                 Solve curSolve = solves.get(position);
+                DBHandler db = new DBHandler(context);
                 LayoutInflater inflater = LayoutInflater.from(context);
                 View dialogView = inflater.inflate(R.layout.time_list_solve, null);
                 TextView popUpTime = dialogView.findViewById(R.id.currentTime);
                 TextView popUpDate = dialogView.findViewById(R.id.dateSolve);
                 TextView dnfing = dialogView.findViewById(R.id.dnfIcon);
                 ImageView plusing = dialogView.findViewById(R.id.timePlusIcon);
+                ImageButton penalty = dialogView.findViewById(R.id.flag);
+                ImageButton comment = dialogView.findViewById(R.id.comment);
+                ImageButton more = dialogView.findViewById(R.id.more);
                 GridLayout cubeLayout = dialogView.findViewById(R.id.cubeLayoutList);
                 TextView popUpScramble = dialogView.findViewById(R.id.scramblePop);
                 Scramble scrambler = new Scramble();
@@ -116,6 +129,56 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
                         } else {
                             cubeLayout.setVisibility(View.GONE);
                         }
+                    }
+                });
+
+                penalty.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+
+                    }
+                });
+
+                comment.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+
+                    }
+                });
+
+                more.setOnClickListener(new View.OnClickListener() {
+                    @SuppressLint("NewApi")
+                    @Override
+                    public void onClick(View v) {
+                        PopupMenu popup = new PopupMenu(context, more);
+                        popup.getMenuInflater().inflate(R.menu.popup_menu, popup.getMenu());
+
+
+                        popup.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
+                            @Override
+                            public boolean onMenuItemClick(MenuItem item) {
+                                if(item.getItemId() == R.id.item1) {
+                                    String single = db.cpySingle(true, curSolve.getId());
+                                    Intent shareIntent = new Intent(Intent.ACTION_SEND);
+                                    shareIntent.setType("text/plain");
+                                    shareIntent.putExtra(Intent.EXTRA_TEXT, single);
+                                    context.startActivity(Intent.createChooser(shareIntent, "Share Result"));
+                                    return true;
+                                } else if(item.getItemId() == R.id.item2) {
+                                    dialog.dismiss();
+                                    solves.remove(position);
+                                    notifyItemRemoved(position);
+                                    db.deleteSolve(curSolve.getId(), context);
+                                    return true;
+                                }
+
+                                return false;
+                            }
+                        });
+
+
+                        popup.setForceShowIcon(true);
+                        popup.show();
                     }
                 });
             }
@@ -196,13 +259,18 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
 
     public Drawable whichColorDrawable(Context context, char colorLetter) {
         switch (colorLetter) {
-            case 'W': return ContextCompat.getDrawable(context, R.drawable.border_sticker_white);
-            case 'G': return ContextCompat.getDrawable(context, R.drawable.border_sticker_green);
-            case 'R': return ContextCompat.getDrawable(context, R.drawable.border_sticker_red);
-            case 'Y': return ContextCompat.getDrawable(context, R.drawable.border_sticker_yellow);
-            case 'O': return ContextCompat.getDrawable(context, R.drawable.border_sticker_orange);
-            default:  return ContextCompat.getDrawable(context, R.drawable.border_sticker_blue);
+            case 'W':
+                return ContextCompat.getDrawable(context, R.drawable.border_sticker_white);
+            case 'G':
+                return ContextCompat.getDrawable(context, R.drawable.border_sticker_green);
+            case 'R':
+                return ContextCompat.getDrawable(context, R.drawable.border_sticker_red);
+            case 'Y':
+                return ContextCompat.getDrawable(context, R.drawable.border_sticker_yellow);
+            case 'O':
+                return ContextCompat.getDrawable(context, R.drawable.border_sticker_orange);
+            default:
+                return ContextCompat.getDrawable(context, R.drawable.border_sticker_blue);
         }
     }
-
 }

@@ -59,13 +59,14 @@ public class TimesListFrag extends Fragment {
         timeRecyclerView = view.findViewById(R.id.recyclerView);
         timeRecyclerView.setLayoutManager(new GridLayoutManager(requireContext(), 3));
         timeRecyclerView.setAdapter(timeAdapter);
+        timeRecyclerView.setItemAnimator(null);
 
         cpySingle.setOnClickListener(new View.OnClickListener() {
             @SuppressLint("SetTextI18n")
             @Override
             public void onClick(View v) {
                 Drawable icon = ContextCompat.getDrawable(getContext(), R.drawable.baseline_content_copy_24);
-                String single = db.cpySingle();
+                String single = db.cpySingle(false, 0);
 
                 if(single.isEmpty()) {
                     cpySingle.setText("Do more solves");

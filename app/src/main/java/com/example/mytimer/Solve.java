@@ -10,9 +10,9 @@ public class Solve {
     private String year;
     private int dnf;
     private int plus;
+    private int id;
 
-
-    public Solve(String time, String scramble, String date, String hour, String year, int dnf, int plus) {
+    public Solve(String time, String scramble, String date, String hour, String year, int dnf, int plus, int id) {
         this.time = time;
         this.scramble = scramble;
         this.date = date;
@@ -20,6 +20,7 @@ public class Solve {
         this.dnf = dnf;
         this.plus = plus;
         this.year = year;
+        this.id = id;
     }
 
     public String getTime() {
@@ -48,5 +49,9 @@ public class Solve {
 
     public int getPlus() {
         return this.plus;
+    }
+
+    public int getId() {
+        return this.id;
     }
 }

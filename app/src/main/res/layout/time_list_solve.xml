@@ -70,6 +70,7 @@
         android:src="@drawable/gray_line" />
 
     <ImageButton
+        android:id="@+id/more"
         android:layout_width="50dp"
         android:layout_height="50dp"
         android:layout_below="@id/scrambleBottomLine"
@@ -78,17 +79,18 @@
         tools:ignore="SpeakableTextPresentCheck" />
 
     <ImageButton
+        android:id="@+id/comment"
         android:layout_width="50dp"
         android:layout_height="50dp"
         android:layout_below="@id/scrambleBottomLine"
         android:layout_marginEnd="0dp"
-        android:layout_toStartOf="@+id/imageButton"
+        android:layout_toStartOf="@+id/flag"
         android:backgroundTint="@color/white"
         android:src="@drawable/baseline_insert_comment_24"
         tools:ignore="SpeakableTextPresentCheck" />
 
     <ImageButton
-        android:id="@+id/imageButton"
+        android:id="@+id/flag"
         android:layout_width="50dp"
         android:layout_height="50dp"
         android:layout_below="@id/scrambleBottomLine"
@@ -350,5 +352,4 @@
             android:background="@drawable/border_sticker_yellow" />
 
     </GridLayout>
-
 </RelativeLayout>
