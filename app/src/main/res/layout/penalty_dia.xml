@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:background="@drawable/time_list_bg">
+
+    <TextView
+        android:id="@+id/penaltitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textStyle="bold"
+        android:textColor="@color/black"
+        android:textSize="20sp"
+        android:text="Select penalty"
+        android:gravity="top|center_horizontal"
+        android:padding="20dp"
+        tools:ignore="HardcodedText" />
+
+    <RadioGroup
+        android:id="@+id/choiceGroup"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/penaltitle"
+        android:paddingStart="25dp">
+
+        <RadioButton
+            android:id="@+id/noPenalty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:buttonTint="@color/red"
+            android:text="No penalty"
+            tools:ignore="HardcodedText" />
+
+        <RadioButton
+            android:id="@+id/plusChoice"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:buttonTint="@color/red"
+            android:text="+2"
+            tools:ignore="HardcodedText" />
+
+        <RadioButton
+            android:id="@+id/dnfChoice"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:buttonTint="@color/red"
+            android:text="DNF"
+            tools:ignore="HardcodedText" />
+    </RadioGroup>
+
+    <Button
+        android:id="@+id/cancelPenalty"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/choiceGroup"
+        android:layout_alignParentEnd="true"
+        android:layout_marginEnd="10dp"
+        android:layout_marginBottom="10dp"
+        android:backgroundTint="@color/white"
+        android:text="CANCEL"
+        android:textColor="@color/black"
+        tools:ignore="HardcodedText" />
+
+</RelativeLayout>

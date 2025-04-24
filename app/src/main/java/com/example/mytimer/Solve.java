@@ -27,6 +27,10 @@ public class Solve {
         return this.time;
     }
 
+    public void setTime(String time) {
+        this.time = time;
+    }
+
     public String getScramble() {
         return this.scramble;
     }
@@ -47,8 +51,16 @@ public class Solve {
         return this.dnf;
     }
 
+    public void setDnf(int dnf) {
+        this.dnf = dnf;
+    }
+
     public int getPlus() {
         return this.plus;
+    }
+
+    public void setPlus(int plus) {
+        this.plus = plus;
     }
 
     public int getId() {

@@ -4,6 +4,11 @@
         android:title="Share"
         android:icon="@drawable/baseline_share_24" />
     <item
+        android:id="@+id/blank"
+        android:checkable="false"
+        android:enabled="false"
+        android:title="-------------------------------------" />
+    <item
         android:id="@+id/item2"
         android:icon="@drawable/baseline_delete_outline_24"
         android:title="Remove"/>

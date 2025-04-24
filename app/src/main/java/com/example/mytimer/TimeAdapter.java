@@ -14,10 +14,13 @@ import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.GridLayout;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.PopupMenu;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -81,6 +84,7 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
         holder.textTime.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                TimerFrag timeFix = new TimerFrag();
                 Solve curSolve = solves.get(position);
                 DBHandler db = new DBHandler(context);
                 LayoutInflater inflater = LayoutInflater.from(context);
@@ -97,8 +101,8 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
                 Scramble scrambler = new Scramble();
                 AlertDialog.Builder builder = new AlertDialog.Builder(context);
                 builder.setView(dialogView);
-                scrambler.generate(curSolve.getScramble());
                 AlertDialog dialog = builder.create();
+                scrambler.generate(curSolve.getScramble());
                 popUpTime.setText(curSolve.getTime());
                 popUpDate.setText(curSolve.getDate() + " " + curSolve.getYear() + "\n" + curSolve.getHour());
                 popUpScramble.setText(curSolve.getScramble());
@@ -135,7 +139,69 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
                 penalty.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
+                        View penaltyView = inflater.inflate(R.layout.penalty_dia, null);
+                        AlertDialog.Builder builderPenalty = new AlertDialog.Builder(context);
+                        builderPenalty.setView(penaltyView);
+                        AlertDialog dialogPenalty = builderPenalty.create();
+                        dialogPenalty.show();
 
+                        Objects.requireNonNull(dialogPenalty.getWindow()).setBackgroundDrawableResource(android.R.color.transparent);
+                        dialogPenalty.getWindow().getDecorView().clearFocus();
+                        RadioGroup choiceGroup = dialogPenalty.findViewById(R.id.choiceGroup);
+                        RadioButton dnfSolve = dialogPenalty.findViewById(R.id.dnfChoice);
+                        RadioButton plusSolve = dialogPenalty.findViewById(R.id.plusChoice);
+                        RadioButton noPenalty = dialogPenalty.findViewById(R.id.noPenalty);
+                        Button cancel = dialogPenalty.findViewById(R.id.cancelPenalty);
+
+                        if(curSolve.getPlus() == 1) {
+                            plusSolve.toggle();
+                        } else if (curSolve.getDnf() == 1) {
+                            dnfSolve.toggle();
+                        } else {
+                            noPenalty.toggle();
+                        }
+
+                        cancel.setOnClickListener(new View.OnClickListener() {
+                            @Override
+                            public void onClick(View v) {
+                                dialogPenalty.dismiss();
+                            }
+                        });
+
+                        choiceGroup.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
+                            @Override
+                            public void onCheckedChanged(RadioGroup group, int checkedId) {
+                                dialogPenalty.dismiss();
+                                dialog.dismiss();
+                                if(checkedId == R.id.noPenalty) {
+                                    if(curSolve.getDnf() == 1) {
+                                        curSolve.setDnf(0);
+                                    } else if(curSolve.getPlus() == 1) {
+                                        curSolve.setPlus(0);
+                                        curSolve.setTime(timeFix.fixEnteredTimeLive(curSolve.getTime(), false, true));
+                                        curSolve.setTime(timeFix.fixEnteredTimeFinal(curSolve.getTime()));
+                                    }
+                                } else if(checkedId == R.id.dnfChoice) {
+                                    if(curSolve.getPlus() == 1) {
+                                        curSolve.setPlus(0);
+                                        curSolve.setTime(timeFix.fixEnteredTimeLive(curSolve.getTime(), false, true));
+                                        curSolve.setTime(timeFix.fixEnteredTimeFinal(curSolve.getTime()));
+                                    }
+
+                                    curSolve.setDnf(1);
+                                } else {
+                                    if(curSolve.getDnf() == 1) {
+                                        curSolve.setDnf(0);
+                                    }
+                                    curSolve.setPlus(1);
+                                    curSolve.setTime(timeFix.fixEnteredTimeLive(curSolve.getTime(), true, false));
+                                    curSolve.setTime(timeFix.fixEnteredTimeFinal(curSolve.getTime()));
+                                }
+
+                                db.updateSolveTime(curSolve.getPlus(), curSolve.getDnf(), curSolve.getTime(), curSolve.getId());
+                                notifyItemChanged(position);
+                            }
+                        });
                     }
                 });
 

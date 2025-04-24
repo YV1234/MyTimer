@@ -1,17 +1,13 @@
 package com.example.mytimer;
-import static androidx.core.content.ContextCompat.getSystemService;
 
 import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Color;
-import android.media.AudioManager;
 import android.media.MediaPlayer;
-import android.media.ToneGenerator;
 import android.os.Bundle;
 import android.os.Handler;
-import android.os.Looper;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.text.Editable;
@@ -33,12 +29,9 @@ import android.view.WindowManager;
 
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
-import java.util.ArrayList;
 import java.util.Objects;
 
 
@@ -540,7 +533,7 @@ public class TimerFrag extends Fragment {
                             break;
                         }
                     }
-                    db.updateLastSolveTime(1, 0, saveTime);
+                    db.updateSolveTime(1, 0, saveTime, 0);
                     new Handler().postDelayed(() -> {
                         averages.setText("Ao5: " + db.getAverageOfNum(5, false) + "\n" +
                                 "Ao12: " + db.getAverageOfNum(12, false) + "\n" +
@@ -565,7 +558,7 @@ public class TimerFrag extends Fragment {
                 hideAll(true);
                 showImageButton(abort, true, 0);
 
-                db.updateLastSolveTime(0, 1, saveTime);
+                db.updateSolveTime(0, 1, saveTime, 0);
                 new Handler().postDelayed(() -> {
                     averages.setText("Ao5: " + db.getAverageOfNum(5, false) + "\n" +
                             "Ao12: " + db.getAverageOfNum(12, false) + "\n" +
@@ -652,7 +645,7 @@ public class TimerFrag extends Fragment {
                 hideImageButton(abort, true);
                 showAll(true, 0);
 
-                db.updateLastSolveTime(0, 0, saveTime);
+                db.updateSolveTime(0, 0, saveTime, 0);
                 new Handler().postDelayed(() -> {
                     averages.setText("Ao5: " + db.getAverageOfNum(5, false) + "\n" +
                             "Ao12: " + db.getAverageOfNum(12, false) + "\n" +
@@ -985,7 +978,7 @@ public class TimerFrag extends Fragment {
     }
 
     @SuppressLint("DefaultLocale")
-    private String fixEnteredTimeLive(String time, boolean plusTwo, boolean minusTwo) {
+    public String fixEnteredTimeLive(String time, boolean plusTwo, boolean minusTwo) {
         String realTime;
 
         if(time.isEmpty()) return "";
@@ -1035,7 +1028,7 @@ public class TimerFrag extends Fragment {
     }
 
     @SuppressLint("DefaultLocale")
-    private String fixEnteredTimeFinal(String result) {
+    public String fixEnteredTimeFinal(String result) {
         String finalResult = result;
         finalResult = finalResult.replace(":", "").replace(".", "").replaceFirst("^0+", "");;
 

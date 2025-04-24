@@ -7,7 +7,6 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
-import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.ViewModelStoreOwner;
 
@@ -142,10 +141,16 @@ public class DBHandler extends SQLiteOpenHelper {
 
 
     @SuppressLint("Range")
-    public void updateLastSolveTime(int isPlus, int isDnf, String newTime) {
+    public void updateSolveTime(int isPlus, int isDnf, String newTime, int id) {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
-        Cursor cursor = db.rawQuery("SELECT * FROM solves ORDER BY id DESC LIMIT 1 ", null);
+        Cursor cursor;
+        if(id == 0) {
+            cursor = db.rawQuery("SELECT * FROM solves ORDER BY id DESC LIMIT 1 ", null);
+        } else {
+            cursor = db.rawQuery("SELECT * FROM solves WHERE id = ?", new String[]{String.valueOf(id)});
+        }
+
         String result;
 
         values.put(DNF_COL, isDnf);
