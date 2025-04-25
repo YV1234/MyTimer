@@ -27,6 +27,8 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 import androidx.core.content.ContextCompat;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.lifecycle.ViewModelStoreOwner;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.lang.reflect.Field;
@@ -84,6 +86,7 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
         holder.textTime.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                SharedViewModel viewModel = new ViewModelProvider((ViewModelStoreOwner) context).get(SharedViewModel.class);
                 TimerFrag timeFix = new TimerFrag();
                 Solve curSolve = solves.get(position);
                 DBHandler db = new DBHandler(context);
@@ -199,6 +202,13 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
                                 }
 
                                 db.updateSolveTime(curSolve.getPlus(), curSolve.getDnf(), curSolve.getTime(), curSolve.getId());
+                                if(curSolve.getDnf() == 1) {
+                                    viewModel.setLastTime("DNF");
+                                } else if(curSolve.getPlus() == 1) {
+                                    viewModel.setLastTime(curSolve.getTime() + "+");
+                                } else {
+                                    viewModel.setLastTime(curSolve.getTime());
+                                }
                                 notifyItemChanged(position);
                             }
                         });
