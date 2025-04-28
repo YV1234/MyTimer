@@ -34,6 +34,7 @@
             android:checked="true"
             android:text="Single"
             android:textStyle="bold"
+            android:textColor="@color/black"
             tools:ignore="HardcodedText" />
 
         <RadioButton
@@ -43,6 +44,7 @@
             android:buttonTint="@color/blue"
             android:text="Average Of 5"
             android:textStyle="bold"
+            android:textColor="@color/black"
             tools:ignore="HardcodedText" />
 
         <RadioButton
@@ -52,6 +54,7 @@
             android:buttonTint="@color/blue"
             android:text="Average Of 12"
             android:textStyle="bold"
+            android:textColor="@color/black"
             tools:ignore="HardcodedText" />
 
         <RadioButton
@@ -61,6 +64,7 @@
             android:buttonTint="@color/blue"
             android:text="Average Of 50"
             android:textStyle="bold"
+            android:textColor="@color/black"
             tools:ignore="HardcodedText" />
 
         <RadioButton
@@ -70,6 +74,7 @@
             android:buttonTint="@color/blue"
             android:text="Average Of 100"
             android:textStyle="bold"
+            android:textColor="@color/black"
             tools:ignore="HardcodedText" />
 
     </RadioGroup>
@@ -93,7 +98,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_below="@id/whatSolveToShare"
-        android:layout_toStartOf="@id/cancelShare"
+        android:layout_centerHorizontal="true"
         android:layout_marginBottom="10dp"
         android:backgroundTint="@color/white"
         android:text="COPY"
@@ -104,8 +109,8 @@
         android:id="@+id/shareSolves"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_toStartOf="@id/copySolves"
         android:layout_below="@id/whatSolveToShare"
+        android:layout_marginStart="10dp"
         android:layout_marginBottom="10dp"
         android:backgroundTint="@color/white"
         android:text="SHARE"
@@ -126,8 +131,10 @@
         android:layout_marginEnd="0dp"
         android:layout_marginBottom="9dp"
         android:buttonTint="@color/red"
+        android:checked="true"
         android:text="Scrambles"
         android:textStyle="bold"
+        android:textColor="@color/black"
         app:buttonIconTint="@color/black" />
 
 </RelativeLayout>

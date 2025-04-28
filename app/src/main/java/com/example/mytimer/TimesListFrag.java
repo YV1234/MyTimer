@@ -32,12 +32,7 @@ import java.util.ArrayList;
 import java.util.Objects;
 
 public class TimesListFrag extends Fragment {
-    private Button cpyAo5;
-    private Button cpyAo12;
-    private Button cpyAo50;
-    private Button cpyAo100;
     private Button shareButton;
-    private Button cpySingle;
     private EditText searchBar;
     private ArrayList timeList;
     TimeAdapter timeAdapter;
@@ -50,12 +45,6 @@ public class TimesListFrag extends Fragment {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view =  inflater.inflate(R.layout.times_list_frag, container, false);
-
-        cpyAo5 = view.findViewById(R.id.cpyAo5);
-        cpyAo12 = view.findViewById(R.id.cpyAo12);
-        cpyAo50 = view.findViewById(R.id.cpyAo50);
-        cpyAo100 = view.findViewById(R.id.cpyAo100);
-        cpySingle = view.findViewById(R.id.cpySingle);
         shareButton = view.findViewById(R.id.shareButton);
         searchBar = view.findViewById(R.id.searchBar);
         DBHandler db = new DBHandler(getContext());
@@ -68,35 +57,30 @@ public class TimesListFrag extends Fragment {
         timeRecyclerView.setAdapter(timeAdapter);
         timeRecyclerView.setItemAnimator(null);
 
-        cpySingle.setOnClickListener(new View.OnClickListener() {
-            @SuppressLint("SetTextI18n")
-            @Override
-            public void onClick(View v) {
-                Drawable icon = ContextCompat.getDrawable(getContext(), R.drawable.baseline_content_copy_24);
-                String single = db.cpySingle(false, 0);
-
-                if(single.isEmpty()) {
-                    cpySingle.setText("Do more solves");
-                    cpySingle.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, null, null);
-                    new Handler().postDelayed(() -> {
-                        cpySingle.setText("Single");
-                        cpySingle.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, icon, null);
-                    }, 400);
-                    return;
-                }
-
-                ClipboardManager clipboard = (ClipboardManager) requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
-                ClipData clip = ClipData.newPlainText("Copied Text", single);
-                clipboard.setPrimaryClip(clip);
-
-                cpySingle.setText("Copied");
-                cpySingle.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, null, null);
-                new Handler().postDelayed(() -> {
-                    cpySingle.setText("Single");
-                    cpySingle.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, icon, null);
-                }, 400);
-            }
-        });
+//        cpySingle.setOnClickListener(new View.OnClickListener() {
+//            @SuppressLint("SetTextI18n")
+//            @Override
+//            public void onClick(View v) {
+//                String single = db.cpySingle(false, 0);
+//
+//                if(single.isEmpty()) {
+//                    cpySingle.setText("Do more solves");
+//                    new Handler().postDelayed(() -> {
+//                        cpySingle.setText("Single");
+//                    }, 600);
+//                    return;
+//                }
+//
+//                ClipboardManager clipboard = (ClipboardManager) requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
+//                ClipData clip = ClipData.newPlainText("Copied Text", single);
+//                clipboard.setPrimaryClip(clip);
+//
+//                cpySingle.setText("Copied");
+//                new Handler().postDelayed(() -> {
+//                    cpySingle.setText("Single");
+//                }, 600);
+//            }
+//        });
 
         shareButton.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -125,23 +109,73 @@ public class TimesListFrag extends Fragment {
                 copy.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
+                        boolean scrambles = true;
+                        if(!shareScrambles.isChecked()) {
+                            scrambles = false;
+                        }
 
+                        if(whatToShare.getCheckedRadioButtonId() == R.id.cpySingle) {
+                            String single = db.cpySingle(false, 0, scrambles);
+                            if(single.isEmpty()) {
+                                copy.setText("Do more solves");
+                                new Handler().postDelayed(() -> {
+                                    copy.setText("COPY");
+                                }, 600);
+                                return;
+                            }
+                            ClipboardManager clipboard = (ClipboardManager) requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
+                            ClipData clip = ClipData.newPlainText("Copied Text", single);
+                            clipboard.setPrimaryClip(clip);
+                            copy.setText("COPIED");
+                            new Handler().postDelayed(() -> {
+                                copy.setText("COPY");
+                            }, 600);
+                        } else if(whatToShare.getCheckedRadioButtonId() == R.id.cpyAo5) {
+                            getAverageOfNum(5, copy, true, scrambles);
+                        } else if(whatToShare.getCheckedRadioButtonId() == R.id.cpyAo12) {
+                            getAverageOfNum(12, copy, true, scrambles);
+                        } else if (whatToShare.getCheckedRadioButtonId() == R.id.cpyAo50) {
+                            getAverageOfNum(50, copy, true, scrambles);
+                        } else if (whatToShare.getCheckedRadioButtonId() == R.id.cpyAo100) {
+                            getAverageOfNum(100, copy, true, scrambles);
+                        }
                     }
                 });
 
-//                ClipboardManager clipboard = (ClipboardManager) requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
-//
-//                if (clipboard.hasPrimaryClip() && clipboard.getPrimaryClip().getItemCount() > 0) {
-//                    ClipData.Item item = clipboard.getPrimaryClip().getItemAt(0);
-//                    String copiedText = String.valueOf(item.getText());
-//
-//                    if (copiedText != null) {
-//                        Intent shareIntent = new Intent(Intent.ACTION_SEND);
-//                        shareIntent.setType("text/plain");
-//                        shareIntent.putExtra(Intent.EXTRA_TEXT, copiedText.toString());
-//                        startActivity(Intent.createChooser(shareIntent, "Share Result"));
-//                    }
-//                }
+                shareSolves.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        boolean scrambles = true;
+                        if(!shareScrambles.isChecked()) {
+                            scrambles = false;
+                        }
+                        String text = "";
+                        if(whatToShare.getCheckedRadioButtonId() == R.id.cpySingle) {
+                            text = db.cpySingle(false, 0, scrambles);
+                            if(text.isEmpty()) {
+                                return;
+                            }
+                        } else if(whatToShare.getCheckedRadioButtonId() == R.id.cpyAo5) {
+                            text = getAverageOfNum(5, copy, false, scrambles);
+                        } else if(whatToShare.getCheckedRadioButtonId() == R.id.cpyAo12) {
+                            text = getAverageOfNum(12, copy, false, scrambles);
+                        } else if (whatToShare.getCheckedRadioButtonId() == R.id.cpyAo50) {
+                            text = getAverageOfNum(50, copy, false, scrambles);
+                        } else if (whatToShare.getCheckedRadioButtonId() == R.id.cpyAo100) {
+                            text = getAverageOfNum(100, copy, false, scrambles);
+                        }
+
+                        if(text.isEmpty()) {
+                            Toast.makeText(getContext(), "Do more solves", LENGTH_SHORT).show();
+                            return;
+                        }
+
+                        Intent shareIntent = new Intent(Intent.ACTION_SEND);
+                        shareIntent.setType("text/plain");
+                        shareIntent.putExtra(Intent.EXTRA_TEXT, text);
+                        startActivity(Intent.createChooser(shareIntent, "Share Result"));
+                    }
+                });
             }
         });
 
@@ -151,33 +185,30 @@ public class TimesListFrag extends Fragment {
         return view;
     }
 
-    private String getAverageOfNum(int num, Button button, boolean copy) {
+    private String getAverageOfNum(int num, Button button, boolean copy, boolean scrambles) {
         DBHandler db = new DBHandler(getContext());
-        Drawable icon = ContextCompat.getDrawable(getContext(), R.drawable.baseline_content_copy_24);
-        String average = db.cpyAverageOfNum(num);
+        String average = db.cpyAverageOfNum(num, scrambles);
 
         if(average.isEmpty()) {
-            button.setText("Do more solves");
-            button.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, null, null);
-            new Handler().postDelayed(() -> {
-                button.setText("Ao" + num);
-                button.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, icon, null);
-            }, 400);
+            if(copy) {
+                button.setText("FAILED");
+                new Handler().postDelayed(() -> {
+                    button.setText("COPY");
+                }, 600);
+            }
             return "";
         }
 
-        if(copy) return average;
+        if(!copy) return average;
 
         ClipboardManager clipboard = (ClipboardManager) requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
         ClipData clip = ClipData.newPlainText("Copied Text", average);
         clipboard.setPrimaryClip(clip);
 
-        button.setText("Copied");
-        button.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, null, null);
+        button.setText("COPIED");
         new Handler().postDelayed(() -> {
-            button.setText("Ao" + num);
-            button.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, icon, null);
-        }, 400);
+            button.setText("COPY");
+        }, 600);
 
         return "";
     }

@@ -10,91 +10,6 @@
     tools:ignore="SpeakableTextPresentCheck">
 
 
-    <Button
-        android:id="@+id/cpySingle"
-        android:layout_width="126dp"
-        android:layout_height="69dp"
-        android:backgroundTint="@color/blue"
-        android:drawableRight="@drawable/baseline_content_copy_24"
-        android:text="Single"
-        android:textSize="15sp"
-        app:iconGravity="end"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.01"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.02"
-        tools:ignore="HardcodedText" />
-
-    <Button
-        android:id="@+id/cpyAo5"
-        android:layout_width="126dp"
-        android:layout_height="69dp"
-        android:backgroundTint="@color/blue"
-        android:drawableRight="@drawable/baseline_content_copy_24"
-        android:foregroundGravity="center_vertical"
-        android:text="Ao5"
-        android:textSize="15sp"
-        app:iconGravity="end"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.5"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.02" />
-
-    <Button
-        android:id="@+id/cpyAo12"
-        android:layout_width="126dp"
-        android:layout_height="69dp"
-        android:backgroundTint="@color/blue"
-        android:drawableRight="@drawable/baseline_content_copy_24"
-        android:text="Ao12"
-        android:textSize="15sp"
-        app:iconGravity="end"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.99"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.02"
-        tools:ignore="HardcodedText" />
-
-    <Button
-        android:id="@+id/cpyAo50"
-        android:layout_width="126dp"
-        android:layout_height="69dp"
-        android:backgroundTint="@color/blue"
-        android:drawableRight="@drawable/baseline_content_copy_24"
-        android:text="Ao50"
-        android:textSize="15sp"
-        app:iconGravity="end"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.0"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.018"
-        tools:ignore="HardcodedText" />
-
-    <Button
-        android:id="@+id/cpyAo100"
-        android:layout_width="126dp"
-        android:layout_height="69dp"
-        android:backgroundTint="@color/blue"
-        android:drawableRight="@drawable/baseline_content_copy_24"
-        android:text="Ao100"
-        android:textSize="15sp"
-        app:iconGravity="end"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.992"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.017"
-        tools:ignore="HardcodedText" />
-
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerView"
         android:layout_width="match_parent"
@@ -110,20 +25,21 @@
         android:id="@+id/shareButton"
         android:layout_width="126dp"
         android:layout_height="69dp"
-        android:backgroundTint="@color/blue"
+        android:backgroundTint="@color/white"
         android:text="Share"
-        android:textColor="@color/white"
+        android:textColor="@color/black"
         android:textSize="15sp"
+        android:textStyle="bold"
         app:icon="?attr/actionModeShareDrawable"
         app:iconGravity="end"
         app:iconSize="28dp"
-        app:iconTint="@color/white"
+        app:iconTint="@color/black"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.498"
+        app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.099"
+        app:layout_constraintVertical_bias="0.018"
         tools:ignore="HardcodedText,SpeakableTextPresentCheck" />
 
     <EditText

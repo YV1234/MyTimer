@@ -256,12 +256,14 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
                                 }
 
                                 db.updateSolveTime(curSolve.getPlus(), curSolve.getDnf(), curSolve.getTime(), curSolve.getId());
-                                if(curSolve.getDnf() == 1) {
-                                    viewModel.setLastTime("DNF");
-                                } else if(curSolve.getPlus() == 1) {
-                                    viewModel.setLastTime(curSolve.getTime() + "+");
-                                } else {
-                                    viewModel.setLastTime(curSolve.getTime());
+                                if(curSolve.getId() == db.getLastId()) {
+                                    if(curSolve.getDnf() == 1) {
+                                        viewModel.setLastTime("DNF");
+                                    } else if(curSolve.getPlus() == 1) {
+                                        viewModel.setLastTime(curSolve.getTime() + "+");
+                                    } else {
+                                        viewModel.setLastTime(curSolve.getTime());
+                                    }
                                 }
                                 notifyItemChanged(position);
                             }
@@ -319,7 +321,7 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
                             @Override
                             public boolean onMenuItemClick(MenuItem item) {
                                 if(item.getItemId() == R.id.item1) {
-                                    String single = db.cpySingle(true, curSolve.getId());
+                                    String single = db.cpySingle(true, curSolve.getId(), true);
                                     Intent shareIntent = new Intent(Intent.ACTION_SEND);
                                     shareIntent.setType("text/plain");
                                     shareIntent.putExtra(Intent.EXTRA_TEXT, single);

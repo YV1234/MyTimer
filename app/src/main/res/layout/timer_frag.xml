@@ -29,6 +29,7 @@
 
     <Button
         android:id="@+id/timer"
+        android:textColor="@color/white"
         android:layout_width="match_parent"
         android:layout_height="522dp"
         android:background="@color/black"
