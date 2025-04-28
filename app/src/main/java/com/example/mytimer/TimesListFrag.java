@@ -5,6 +5,7 @@ import static android.widget.Toast.LENGTH_SHORT;
 import static androidx.core.content.ContextCompat.getSystemService;
 
 import android.annotation.SuppressLint;
+import android.app.AlertDialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
@@ -16,7 +17,9 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.RadioGroup;
 import android.widget.Toast;
 
 import androidx.core.content.ContextCompat;
@@ -26,6 +29,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
+import java.util.Objects;
 
 public class TimesListFrag extends Fragment {
     private Button cpyAo5;
@@ -94,51 +98,50 @@ public class TimesListFrag extends Fragment {
             }
         });
 
-        cpyAo5.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                getAverageOfNum(5, cpyAo5);
-            }
-        });
-
-        cpyAo12.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                getAverageOfNum(12, cpyAo12);
-            }
-        });
-
-
-        cpyAo50.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                getAverageOfNum(50, cpyAo50);
-            }
-        });
-
-        cpyAo100.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                getAverageOfNum(100, cpyAo100);
-            }
-        });
-
         shareButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                ClipboardManager clipboard = (ClipboardManager) requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
+                View solvesShare = inflater.inflate(R.layout.share_solves_dialog, null);
+                AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
+                builder.setView(solvesShare);
+                AlertDialog dialogShare = builder.create();
+                dialogShare.show();
 
-                if (clipboard.hasPrimaryClip() && clipboard.getPrimaryClip().getItemCount() > 0) {
-                    ClipData.Item item = clipboard.getPrimaryClip().getItemAt(0);
-                    String copiedText = String.valueOf(item.getText());
+                Objects.requireNonNull(dialogShare.getWindow()).setBackgroundDrawableResource(android.R.color.transparent);
+                dialogShare.getWindow().getDecorView().clearFocus();
+                RadioGroup whatToShare = dialogShare.findViewById(R.id.whatSolveToShare);
+                Button cancelShare = dialogShare.findViewById(R.id.cancelShare);
+                Button copy = dialogShare.findViewById(R.id.copySolves);
+                Button shareSolves = dialogShare.findViewById(R.id.shareSolves);
+                CheckBox shareScrambles = dialogShare.findViewById(R.id.checkBox);
 
-                    if (copiedText != null) {
-                        Intent shareIntent = new Intent(Intent.ACTION_SEND);
-                        shareIntent.setType("text/plain");
-                        shareIntent.putExtra(Intent.EXTRA_TEXT, copiedText.toString());
-                        startActivity(Intent.createChooser(shareIntent, "Share Result"));
+                cancelShare.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        dialogShare.dismiss();
                     }
-                }
+                });
+
+                copy.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+
+                    }
+                });
+
+//                ClipboardManager clipboard = (ClipboardManager) requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
+//
+//                if (clipboard.hasPrimaryClip() && clipboard.getPrimaryClip().getItemCount() > 0) {
+//                    ClipData.Item item = clipboard.getPrimaryClip().getItemAt(0);
+//                    String copiedText = String.valueOf(item.getText());
+//
+//                    if (copiedText != null) {
+//                        Intent shareIntent = new Intent(Intent.ACTION_SEND);
+//                        shareIntent.setType("text/plain");
+//                        shareIntent.putExtra(Intent.EXTRA_TEXT, copiedText.toString());
+//                        startActivity(Intent.createChooser(shareIntent, "Share Result"));
+//                    }
+//                }
             }
         });
 
@@ -148,7 +151,7 @@ public class TimesListFrag extends Fragment {
         return view;
     }
 
-    private void getAverageOfNum(int num, Button button) {
+    private String getAverageOfNum(int num, Button button, boolean copy) {
         DBHandler db = new DBHandler(getContext());
         Drawable icon = ContextCompat.getDrawable(getContext(), R.drawable.baseline_content_copy_24);
         String average = db.cpyAverageOfNum(num);
@@ -160,8 +163,10 @@ public class TimesListFrag extends Fragment {
                 button.setText("Ao" + num);
                 button.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, icon, null);
             }, 400);
-            return;
+            return "";
         }
+
+        if(copy) return average;
 
         ClipboardManager clipboard = (ClipboardManager) requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
         ClipData clip = ClipData.newPlainText("Copied Text", average);
@@ -173,5 +178,7 @@ public class TimesListFrag extends Fragment {
             button.setText("Ao" + num);
             button.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, icon, null);
         }, 400);
+
+        return "";
     }
 }
