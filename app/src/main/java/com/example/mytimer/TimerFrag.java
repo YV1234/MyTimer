@@ -210,6 +210,7 @@ public class TimerFrag extends Fragment {
                     }
                     new Handler().postDelayed(() -> {
                         db.addSolve(currentScr, saveTime, inspectionFinished, inspectionPlus);
+                        viewModel.setDeletedLast(false);
                         inspectionFinished = false;
                         inspectionPlus = false;
                     }, 100);
@@ -432,6 +433,7 @@ public class TimerFrag extends Fragment {
                     new Handler().postDelayed(() -> {
                         //Toast.makeText(getActivity() , inspectionFinished + " " + inspectionPlus, Toast.LENGTH_SHORT).show();
                         db.addSolve(currentScr, saveTime, inspectionFinished, inspectionPlus);
+                        viewModel.setDeletedLast(false);
                         inspectionFinished = false;
                         inspectionPlus = false;
                     }, 100);
@@ -766,6 +768,7 @@ public class TimerFrag extends Fragment {
                             },100);
                             dialog.dismiss();
                             db.addSolve(currentScr, saveTime, isDnf[0], isPlus[0]);
+                            viewModel.setDeletedLast(false);
                             new Handler().postDelayed(() -> {
                                 averages.setText("Ao5: " + db.getAverageOfNum(5, false) + "\n" +
                                         "Ao12: " + db.getAverageOfNum(12, false) + "\n" +

@@ -138,6 +138,9 @@ public class DBHandler extends SQLiteOpenHelper {
             return "DNF";
         }
 
+
+        db.close();
+        cursor.close();
         return result;
 
     }
@@ -206,6 +209,8 @@ public class DBHandler extends SQLiteOpenHelper {
             count += 1;
         }
 
+        db.close();
+        cursor.close();
          return count;
     }
 
@@ -311,6 +316,7 @@ public class DBHandler extends SQLiteOpenHelper {
             timeAdapter.addTime(solve);
         }
         db.close();
+        cursor.close();
         timeAdapter.refreshBackup();
         return timeAdapter;
     }
@@ -467,6 +473,8 @@ public class DBHandler extends SQLiteOpenHelper {
             cpySingle += "   " + scramble;
         }
 
+        db.close();
+        cursor.close();
         return cpySingle;
     }
 
@@ -665,7 +673,7 @@ public class DBHandler extends SQLiteOpenHelper {
     }
 
     public String extractDate(String date) {
-        String finalDate = "";
+        String finalDate;
 
         finalDate = "" + date.charAt(5) + date.charAt(6) + "/" + date.charAt(8) + date.charAt(9);
 
