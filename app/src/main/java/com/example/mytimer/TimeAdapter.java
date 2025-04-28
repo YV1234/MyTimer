@@ -327,6 +327,7 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
                                     return true;
                                 } else if(item.getItemId() == R.id.item2) {
                                     dialog.dismiss();
+                                    backupSolves.remove(curSolve);
                                     solves.remove(position);
                                     notifyItemRemoved(position);
                                     db.deleteSolve(curSolve.getId(), context);
