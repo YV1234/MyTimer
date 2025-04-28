@@ -9,12 +9,15 @@ import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.media.ImageReader;
 import android.os.Build;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.ContextThemeWrapper;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.GridLayout;
 import android.widget.ImageButton;
 import android.widget.ImageView;
@@ -32,29 +35,68 @@ import androidx.lifecycle.ViewModelStoreOwner;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.lang.reflect.Field;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Timer;
+import java.util.zip.Inflater;
 
 public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder> {
-
     private List<Solve> solves;
+    private List<Solve> backupSolves;
     private Context context;
-    public TimeAdapter(List<Solve> solves, Context context) {
+    private EditText searchBar;
+    private boolean inserted = false;
+    private boolean removed = false;
+    public TimeAdapter(List<Solve> solves, Context context, EditText searchBar) {
         this.solves = solves;
         this.context = context;
+        this.searchBar = searchBar;
+        this.backupSolves = new ArrayList<>(solves);
+
+        searchBar.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+
+            }
+
+            @SuppressLint("NotifyDataSetChanged")
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                solves.clear();
+                for (Solve solve : backupSolves) {
+                    if (solve.getComment().contains(s.toString()) || solve.getTime().contains(s.toString())) {
+                        solves.add(solve);
+                    }
+                }
+
+                if(s.toString().isEmpty()) {
+                    solves.clear();
+                    solves.addAll(backupSolves);
+                }
+                notifyDataSetChanged();
+            }
+
+
+            @SuppressLint("NotifyDataSetChanged")
+            @Override
+            public void afterTextChanged(Editable s) {
+            }
+        });
     }
 
     public static class TimeViewHolder extends RecyclerView.ViewHolder {
         TextView textTime;
         TextView dateText;
         ImageView plusImage;
+        ImageView commentImage;
 
         public TimeViewHolder(View itemView) {
             super(itemView);
             textTime = itemView.findViewById(R.id.textTime);
             dateText = itemView.findViewById(R.id.dateText);
             plusImage = itemView.findViewById(R.id.plus2item);
+            commentImage = itemView.findViewById(R.id.commentIcon);
         }
     }
 
@@ -72,7 +114,13 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
         holder.dateText.setText(solves.get(position).getDate());
         int isDnf = solves.get(position).getDnf();
         int isPlus = solves.get(position).getPlus();
+        boolean show = solves.get(position).getShow();
 
+        if(!show) {
+            holder.itemView.setVisibility(View.GONE);
+        } else {
+            holder.itemView.setVisibility(View.VISIBLE);
+        }
         if(isPlus == 1) {
             holder.plusImage.setVisibility(View.VISIBLE);
         } else {
@@ -81,6 +129,12 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
 
         if(isDnf == 1) {
             holder.textTime.setText("DNF");
+        }
+
+        if(solves.get(position).getComment().isEmpty()) {
+            holder.commentImage.setVisibility(View.INVISIBLE);
+        } else {
+            holder.commentImage.setVisibility(View.VISIBLE);
         }
 
         holder.textTime.setOnClickListener(new View.OnClickListener() {
@@ -174,8 +228,8 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
                         choiceGroup.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
                             @Override
                             public void onCheckedChanged(RadioGroup group, int checkedId) {
-                                dialogPenalty.dismiss();
                                 dialog.dismiss();
+                                dialogPenalty.dismiss();
                                 if(checkedId == R.id.noPenalty) {
                                     if(curSolve.getDnf() == 1) {
                                         curSolve.setDnf(0);
@@ -218,7 +272,38 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
                 comment.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
+                        View commentView = inflater.inflate(R.layout.comment_dia, null);
+                        AlertDialog.Builder builderComment = new AlertDialog.Builder(context);
+                        builderComment.setView(commentView);
+                        AlertDialog dialogComment = builderComment.create();
+                        dialogComment.show();
 
+                        Objects.requireNonNull(dialogComment.getWindow()).setBackgroundDrawableResource(android.R.color.transparent);
+                        dialogComment.getWindow().getDecorView().clearFocus();
+
+                        Button done = dialogComment.findViewById(R.id.doneComment);
+                        Button cancelComment = dialogComment.findViewById(R.id.cancelComment);
+                        EditText commentEdit = dialogComment.findViewById(R.id.commentEdit);
+                        commentEdit.setText(curSolve.getComment());
+                        commentEdit.requestFocus();
+                        cancelComment.setOnClickListener(new View.OnClickListener() {
+                            @Override
+                            public void onClick(View v) {
+                                dialogComment.dismiss();
+                            }
+                        });
+
+                        done.setOnClickListener(new View.OnClickListener() {
+                            @Override
+                            public void onClick(View v) {
+                                String newComment = String.valueOf(commentEdit.getText());
+                                curSolve.setComment(newComment);
+                                db.updateComment(newComment, curSolve.getId());
+                                notifyItemChanged(position);
+                                dialog.dismiss();
+                                dialogComment.dismiss();
+                            }
+                        });
                     }
                 });
 
@@ -348,5 +433,10 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
             default:
                 return ContextCompat.getDrawable(context, R.drawable.border_sticker_blue);
         }
+    }
+
+    public void refreshBackup() {
+        backupSolves.clear();
+        backupSolves.addAll(solves);
     }
 }

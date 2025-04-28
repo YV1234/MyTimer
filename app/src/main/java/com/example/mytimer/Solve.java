@@ -8,11 +8,13 @@ public class Solve {
     private String date;
     private String hour;
     private String year;
+    private String comment;
     private int dnf;
     private int plus;
     private int id;
+    private boolean show;
 
-    public Solve(String time, String scramble, String date, String hour, String year, int dnf, int plus, int id) {
+    public Solve(String time, String scramble, String date, String hour, String year, String comment, int dnf, int plus, int id) {
         this.time = time;
         this.scramble = scramble;
         this.date = date;
@@ -20,7 +22,9 @@ public class Solve {
         this.dnf = dnf;
         this.plus = plus;
         this.year = year;
+        this.comment = comment;
         this.id = id;
+        this.show = true;
     }
 
     public String getTime() {
@@ -47,6 +51,14 @@ public class Solve {
         return this.year;
     }
 
+    public String getComment() {
+        return this.comment;
+    }
+
+    public void setComment(String comment) {
+        this.comment = comment;
+    }
+
     public int getDnf() {
         return this.dnf;
     }
@@ -65,5 +77,12 @@ public class Solve {
 
     public int getId() {
         return this.id;
+    }
+
+    public boolean getShow() {
+        return this.show;
+    }
+    public void setShow(boolean show) {
+        this.show = show;
     }
 }

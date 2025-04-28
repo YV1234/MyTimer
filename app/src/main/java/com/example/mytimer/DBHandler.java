@@ -6,6 +6,7 @@ import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
+import android.widget.EditText;
 
 import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.ViewModelStoreOwner;
@@ -27,6 +28,7 @@ public class DBHandler extends SQLiteOpenHelper {
     // below variable id for our course duration column.
     private static final String ID_COL = "id";
     private static final String DATE_COL = "date";
+    private static final String COMMENT_COL = "comment";
 
     // below variable is for our course name column
     private static final String SCR_COL = "scramble";
@@ -57,6 +59,7 @@ public class DBHandler extends SQLiteOpenHelper {
                 + TIME_COL + " TEXT, "
                 + DNF_COL + " INTEGER, "
                 + PLUS2_COL + " INTEGER, "
+                + COMMENT_COL + " TEXT DEFAULT '', "
                 + DATE_COL + " TEXT DEFAULT (datetime('now','localtime'))) ";
 
         // at last we are calling a exec sql 
@@ -260,14 +263,15 @@ public class DBHandler extends SQLiteOpenHelper {
     }
 
     @SuppressLint("Range")
-    public TimeAdapter resetRecycleView(Context context) {
+    public TimeAdapter resetRecycleView(Context context, EditText searchBar) {
         ArrayList solvesList = new ArrayList<>();
-        TimeAdapter timeAdapter = new TimeAdapter(solvesList, context);
+        TimeAdapter timeAdapter = new TimeAdapter(solvesList, context, searchBar);
         String result;
         String date;
         String hour;
         String year;
         String scramble;
+        String comment;
         int dnf;
         int plus;
         int id;
@@ -281,11 +285,12 @@ public class DBHandler extends SQLiteOpenHelper {
             year = extractYear(date);
             date = extractDate(date);
             scramble = cursor.getString(cursor.getColumnIndex(SCR_COL));
+            comment = cursor.getString(cursor.getColumnIndex(COMMENT_COL));
             dnf = cursor.getInt(cursor.getColumnIndex(DNF_COL));
             plus = cursor.getInt(cursor.getColumnIndex(PLUS2_COL));
             id = cursor.getInt(cursor.getColumnIndex(ID_COL));
 
-            Solve solve = new Solve(result,scramble, date, hour, year, dnf, plus, id);
+            Solve solve = new Solve(result,scramble, date, hour, year, comment, dnf, plus, id);
             timeAdapter.addTime(solve);
         } else {
             return timeAdapter;
@@ -298,14 +303,22 @@ public class DBHandler extends SQLiteOpenHelper {
             year = extractYear(date);
             date = extractDate(date);
             scramble = cursor.getString(cursor.getColumnIndex(SCR_COL));
+            comment = cursor.getString(cursor.getColumnIndex(COMMENT_COL));
             dnf = cursor.getInt(cursor.getColumnIndex(DNF_COL));
             plus = cursor.getInt(cursor.getColumnIndex(PLUS2_COL));
             id = cursor.getInt(cursor.getColumnIndex(ID_COL));
-            Solve solve = new Solve(result,scramble, date, hour, year, dnf, plus, id);
+            Solve solve = new Solve(result,scramble, date, hour, year, comment, dnf, plus, id);
             timeAdapter.addTime(solve);
         }
         db.close();
+        timeAdapter.refreshBackup();
         return timeAdapter;
+    }
+
+    public void updateComment(String newComment, int id) {
+        SQLiteDatabase db = getWritableDatabase();
+        db.execSQL("UPDATE solves SET comment = ? WHERE id = ?", new Object[]{newComment, id});
+        db.close();
     }
 
 

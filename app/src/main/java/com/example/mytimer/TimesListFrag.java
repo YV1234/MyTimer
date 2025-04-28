@@ -16,6 +16,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.Toast;
 
 import androidx.core.content.ContextCompat;
@@ -33,6 +34,7 @@ public class TimesListFrag extends Fragment {
     private Button cpyAo100;
     private Button shareButton;
     private Button cpySingle;
+    private EditText searchBar;
     private ArrayList timeList;
     TimeAdapter timeAdapter;
     RecyclerView timeRecyclerView;
@@ -51,10 +53,11 @@ public class TimesListFrag extends Fragment {
         cpyAo100 = view.findViewById(R.id.cpyAo100);
         cpySingle = view.findViewById(R.id.cpySingle);
         shareButton = view.findViewById(R.id.shareButton);
+        searchBar = view.findViewById(R.id.searchBar);
         DBHandler db = new DBHandler(getContext());
 
 
-        timeAdapter = db.resetRecycleView(getContext());
+        timeAdapter = db.resetRecycleView(getContext(), searchBar);
 
         timeRecyclerView = view.findViewById(R.id.recyclerView);
         timeRecyclerView.setLayoutManager(new GridLayoutManager(requireContext(), 3));
