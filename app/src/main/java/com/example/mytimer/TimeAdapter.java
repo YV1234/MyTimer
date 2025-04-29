@@ -18,6 +18,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.GridLayout;
 import android.widget.ImageButton;
 import android.widget.ImageView;
@@ -44,6 +45,7 @@ import java.util.zip.Inflater;
 public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder> {
     private List<Solve> solves;
     private List<Solve> backupSolves;
+    private List<Solve> selectedSolves = new ArrayList<>();
     private Context context;
     private EditText searchBar;
     private boolean inserted = false;
@@ -90,6 +92,7 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
         TextView dateText;
         ImageView plusImage;
         ImageView commentImage;
+        FrameLayout itemLay;
 
         public TimeViewHolder(View itemView) {
             super(itemView);
@@ -97,6 +100,7 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
             dateText = itemView.findViewById(R.id.dateText);
             plusImage = itemView.findViewById(R.id.plus2item);
             commentImage = itemView.findViewById(R.id.commentIcon);
+            itemLay = itemView.findViewById(R.id.itemFrame);
         }
     }
 
@@ -110,10 +114,13 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
 
     @Override
     public void onBindViewHolder(@NonNull TimeViewHolder holder, @SuppressLint("RecyclerView") int position) {
+        holder.textTime.setSelected(false);
         holder.textTime.setText(solves.get(position).getTime());
         holder.dateText.setText(solves.get(position).getDate());
+        FrameLayout itemLayout = holder.itemLay;
         int isDnf = solves.get(position).getDnf();
         int isPlus = solves.get(position).getPlus();
+        final boolean[] longClicked = {false};
         boolean show = solves.get(position).getShow();
 
         if(!show) {
@@ -137,9 +144,41 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
             holder.commentImage.setVisibility(View.VISIBLE);
         }
 
+        holder.textTime.setOnLongClickListener(new View.OnLongClickListener() {
+            @Override
+            public boolean onLongClick(View v) {
+                if(!selectedSolves.isEmpty()) return true;
+
+                selectedSolves.add(solves.get(position));
+                itemLayout.setBackground(ContextCompat.getDrawable(context, R.drawable.border_for_times_long_click));
+                holder.textTime.setSelected(true);
+                longClicked[0] = true;
+                return false;
+            }
+        });
+
         holder.textTime.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                if(!selectedSolves.isEmpty() && !selectedSolves.contains(solves.get(position))) {
+                    selectedSolves.add(solves.get(position));
+                    itemLayout.setBackground(ContextCompat.getDrawable(context, R.drawable.border_for_times_long_click));
+                    holder.textTime.setSelected(true);
+                    holder.textTime.setLongClickable(false);
+                    return;
+                }
+
+                if(!holder.textTime.isLongClickable()) {
+                    itemLayout.setBackground(ContextCompat.getDrawable(context, R.drawable.border_for_times));
+                    holder.textTime.setLongClickable(true);
+                    holder.textTime.setSelected(false);
+                    selectedSolves.remove(solves.get(position));
+                    return;
+                } else if(longClicked[0]) {
+                    longClicked[0] = false;
+                    holder.textTime.setLongClickable(false);
+                    return;
+                }
                 SharedViewModel viewModel = new ViewModelProvider((ViewModelStoreOwner) context).get(SharedViewModel.class);
                 TimerFrag timeFix = new TimerFrag();
                 Solve curSolve = solves.get(position);

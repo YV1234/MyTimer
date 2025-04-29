@@ -7,6 +7,7 @@
     android:padding="8dp">
 
     <FrameLayout
+        android:id="@+id/itemFrame"
         android:layout_width="match_parent"
         android:layout_height="50dp"
         android:background="@drawable/border_for_times">
@@ -34,17 +35,17 @@
             android:id="@+id/plus2item"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:src="@drawable/baseline_exposure_plus_2_24"
+            android:layout_gravity="top|end"
             android:padding="4dp"
-            android:layout_gravity="top|end"/>
+            android:src="@drawable/baseline_exposure_plus_2_24" />
 
         <ImageView
             android:id="@+id/commentIcon"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:src="@drawable/baseline_comment_24"
+            android:layout_gravity="bottom|start"
             android:padding="4dp"
-            android:layout_gravity="bottom|start"/>
+            android:src="@drawable/baseline_comment_24" />
 
     </FrameLayout>
 </LinearLayout>
