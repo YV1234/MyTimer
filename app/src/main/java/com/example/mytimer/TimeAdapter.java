@@ -48,13 +48,49 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
     private List<Solve> selectedSolves = new ArrayList<>();
     private Context context;
     private EditText searchBar;
-    private boolean inserted = false;
-    private boolean removed = false;
-    public TimeAdapter(List<Solve> solves, Context context, EditText searchBar) {
+    private FrameLayout frameDelete;
+    private ImageButton abortDelete;
+    private TextView howMany;
+    private ImageButton deleteAll;
+    boolean unselect;
+    public TimeAdapter(List<Solve> solves, Context context, EditText searchBar, FrameLayout frameDelete) {
         this.solves = solves;
         this.context = context;
         this.searchBar = searchBar;
         this.backupSolves = new ArrayList<>(solves);
+        this.frameDelete = frameDelete;
+
+        abortDelete = frameDelete.findViewById(R.id.abortDelete);
+        deleteAll = frameDelete.findViewById(R.id.deleteAll);
+        howMany = frameDelete.findViewById(R.id.howMany);
+
+
+        abortDelete.setOnClickListener(new View.OnClickListener() {
+            @SuppressLint({"NotifyDataSetChanged", "SetTextI18n"})
+            @Override
+            public void onClick(View v) {
+                selectedSolves.clear();
+                howMany.setText("0 solves selected");
+                frameDelete.setVisibility(View.GONE);
+                notifyDataSetChanged();
+            }
+        });
+
+        deleteAll.setOnClickListener(new View.OnClickListener() {
+            @SuppressLint({"NotifyDataSetChanged", "SetTextI18n"})
+            @Override
+            public void onClick(View v) {
+                DBHandler db = new DBHandler(context);
+
+                for(int i = 0 ; i < selectedSolves.size() ; i++) {
+                    db.deleteSolve(selectedSolves.get(i).getId(), context);
+                    howMany.setText((selectedSolves.size()-i) + " solves selected");
+                    solves.remove(selectedSolves.get(i));
+                }
+                abortDelete.performClick();
+                notifyDataSetChanged();
+            }
+        });
 
         searchBar.addTextChangedListener(new TextWatcher() {
             @Override
@@ -144,12 +180,28 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
             holder.commentImage.setVisibility(View.VISIBLE);
         }
 
+        if (selectedSolves.contains(solves.get(position))) {
+            holder.itemLay.setBackground(ContextCompat.getDrawable(context, R.drawable.border_for_times_long_click));
+            holder.textTime.setSelected(true);
+            holder.textTime.setLongClickable(false);
+            unselect = true;
+
+        } else {
+            holder.itemLay.setBackground(ContextCompat.getDrawable(context, R.drawable.border_for_times));
+            holder.textTime.setSelected(false);
+            holder.textTime.setLongClickable(true);
+            unselect = false;
+        }
+
+
         holder.textTime.setOnLongClickListener(new View.OnLongClickListener() {
+            @SuppressLint("SetTextI18n")
             @Override
             public boolean onLongClick(View v) {
                 if(!selectedSolves.isEmpty()) return true;
-
+                frameDelete.setVisibility(View.VISIBLE);
                 selectedSolves.add(solves.get(position));
+                howMany.setText(selectedSolves.size() + " solve selected");
                 itemLayout.setBackground(ContextCompat.getDrawable(context, R.drawable.border_for_times_long_click));
                 holder.textTime.setSelected(true);
                 longClicked[0] = true;
@@ -158,6 +210,7 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
         });
 
         holder.textTime.setOnClickListener(new View.OnClickListener() {
+            @SuppressLint("SetTextI18n")
             @Override
             public void onClick(View v) {
                 if(!selectedSolves.isEmpty() && !selectedSolves.contains(solves.get(position))) {
@@ -165,14 +218,25 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
                     itemLayout.setBackground(ContextCompat.getDrawable(context, R.drawable.border_for_times_long_click));
                     holder.textTime.setSelected(true);
                     holder.textTime.setLongClickable(false);
+                    howMany.setText(selectedSolves.size() + " solves selected");
                     return;
                 }
 
-                if(!holder.textTime.isLongClickable()) {
+                if(!holder.textTime.isLongClickable() || unselect) {
                     itemLayout.setBackground(ContextCompat.getDrawable(context, R.drawable.border_for_times));
                     holder.textTime.setLongClickable(true);
                     holder.textTime.setSelected(false);
+                    unselect = false;
                     selectedSolves.remove(solves.get(position));
+                    if(selectedSolves.size() == 1) {
+                        howMany.setText(selectedSolves.size() + " solve selected");
+                    } else {
+                        howMany.setText(selectedSolves.size() + " solves selected");
+                    }
+
+                    if(selectedSolves.isEmpty()) {
+                        frameDelete.setVisibility(View.GONE);
+                    }
                     return;
                 } else if(longClicked[0]) {
                     longClicked[0] = false;

@@ -19,6 +19,7 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.RadioGroup;
 import android.widget.Toast;
 
@@ -47,10 +48,11 @@ public class TimesListFrag extends Fragment {
         View view =  inflater.inflate(R.layout.times_list_frag, container, false);
         shareButton = view.findViewById(R.id.shareButton);
         searchBar = view.findViewById(R.id.searchBar);
+        FrameLayout frameDelete = view.findViewById(R.id.frameDelete);
         DBHandler db = new DBHandler(getContext());
 
 
-        timeAdapter = db.resetRecycleView(getContext(), searchBar);
+        timeAdapter = db.resetRecycleView(getContext(), searchBar, frameDelete);
 
         timeRecyclerView = view.findViewById(R.id.recyclerView);
         timeRecyclerView.setLayoutManager(new GridLayoutManager(requireContext(), 3));

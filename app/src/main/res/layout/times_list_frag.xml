@@ -64,4 +64,53 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintVertical_bias="0.93" />
 
+    <FrameLayout
+        android:id="@+id/frameDelete"
+        android:layout_width="match_parent"
+        android:layout_height="51dp"
+        android:background="@color/white"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:ignore="MissingConstraints">
+
+        <ImageButton
+            android:id="@+id/deleteAll"
+            android:layout_width="50dp"
+            android:layout_height="match_parent"
+            android:layout_gravity="right|center_vertical"
+            android:background="@drawable/borderforbutton"
+            android:src="@drawable/baseline_delete_sweep_24"
+            app:backgroundTint="@color/white"
+            app:iconSize="25dp"
+            app:iconTint="@color/black"
+            tools:ignore="SpeakableTextPresentCheck" />
+
+
+        <ImageButton
+            android:id="@+id/abortDelete"
+            android:layout_width="50dp"
+            android:layout_height="match_parent"
+            android:layout_gravity="left|center_vertical"
+            android:background="@drawable/borderforbutton"
+            android:gravity="center"
+            android:paddingTop="5dp"
+            android:src="@drawable/baseline_arrow_back_24"
+            android:text=""
+            app:backgroundTint="@color/white"
+            app:iconSize="25dp"
+            app:tint="@color/black"
+            tools:ignore="SpeakableTextPresentCheck" />
+
+        <TextView
+            android:id="@+id/howMany"
+            android:layout_width="295dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="start|center_vertical"
+            android:text="1 solve selected"
+            android:textColor="@color/black"
+            android:textSize="20sp" />
+    </FrameLayout>
+
+
 </androidx.constraintlayout.widget.ConstraintLayout>

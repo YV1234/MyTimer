@@ -7,6 +7,7 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 
 import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.ViewModelStoreOwner;
@@ -268,9 +269,9 @@ public class DBHandler extends SQLiteOpenHelper {
     }
 
     @SuppressLint("Range")
-    public TimeAdapter resetRecycleView(Context context, EditText searchBar) {
+    public TimeAdapter resetRecycleView(Context context, EditText searchBar, FrameLayout frameDelete) {
         ArrayList solvesList = new ArrayList<>();
-        TimeAdapter timeAdapter = new TimeAdapter(solvesList, context, searchBar);
+        TimeAdapter timeAdapter = new TimeAdapter(solvesList, context, searchBar, frameDelete);
         String result;
         String date;
         String hour;
