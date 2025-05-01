@@ -12,7 +12,7 @@ public class Solve {
     private int dnf;
     private int plus;
     private int id;
-    private boolean show;
+    private boolean unselect;
 
     public Solve(String time, String scramble, String date, String hour, String year, String comment, int dnf, int plus, int id) {
         this.time = time;
@@ -24,7 +24,7 @@ public class Solve {
         this.year = year;
         this.comment = comment;
         this.id = id;
-        this.show = true;
+        this.unselect = true;
     }
 
     public String getTime() {
@@ -79,10 +79,10 @@ public class Solve {
         return this.id;
     }
 
-    public boolean getShow() {
-        return this.show;
+    public boolean getUnselect() {
+        return this.unselect;
     }
-    public void setShow(boolean show) {
-        this.show = show;
+    public void setUnselect(boolean unselect) {
+        this.unselect = unselect;
     }
 }

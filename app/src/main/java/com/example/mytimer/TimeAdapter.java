@@ -52,7 +52,6 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
     private ImageButton abortDelete;
     private TextView howMany;
     private ImageButton deleteAll;
-    boolean unselect;
     public TimeAdapter(List<Solve> solves, Context context, EditText searchBar, FrameLayout frameDelete) {
         this.solves = solves;
         this.context = context;
@@ -157,13 +156,13 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
         int isDnf = solves.get(position).getDnf();
         int isPlus = solves.get(position).getPlus();
         final boolean[] longClicked = {false};
-        boolean show = solves.get(position).getShow();
-
-        if(!show) {
-            holder.itemView.setVisibility(View.GONE);
-        } else {
-            holder.itemView.setVisibility(View.VISIBLE);
-        }
+//        boolean show = solves.get(position).getShow();
+//
+//        if(!show) {
+//            holder.itemView.setVisibility(View.GONE);
+//        } else {
+//            holder.itemView.setVisibility(View.VISIBLE);
+//        }
         if(isPlus == 1) {
             holder.plusImage.setVisibility(View.VISIBLE);
         } else {
@@ -184,13 +183,13 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
             holder.itemLay.setBackground(ContextCompat.getDrawable(context, R.drawable.border_for_times_long_click));
             holder.textTime.setSelected(true);
             holder.textTime.setLongClickable(false);
-            unselect = true;
+            solves.get(position).setUnselect(true);
 
         } else {
             holder.itemLay.setBackground(ContextCompat.getDrawable(context, R.drawable.border_for_times));
             holder.textTime.setSelected(false);
             holder.textTime.setLongClickable(true);
-            unselect = false;
+            solves.get(position).setUnselect(false);
         }
 
 
@@ -222,11 +221,11 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
                     return;
                 }
 
-                if(!holder.textTime.isLongClickable() || unselect) {
+                if(!holder.textTime.isLongClickable() || solves.get(position).getUnselect()) {
                     itemLayout.setBackground(ContextCompat.getDrawable(context, R.drawable.border_for_times));
                     holder.textTime.setLongClickable(true);
                     holder.textTime.setSelected(false);
-                    unselect = false;
+                    solves.get(position).setUnselect(false);
                     selectedSolves.remove(solves.get(position));
                     if(selectedSolves.size() == 1) {
                         howMany.setText(selectedSolves.size() + " solve selected");
