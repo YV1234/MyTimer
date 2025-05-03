@@ -10,16 +10,52 @@
     android:focusable="auto"
     tools:ignore="SpeakableTextPresentCheck">
 
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="105dp"
+        android:background="@drawable/borderforsettingstwo"
+        app:layout_constraintBottom_toTopOf="@+id/pbAlert"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/inspectionTog">
+
+        <TextView
+            android:id="@+id/enterWca"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:text="Enter your WCA ID"
+            android:textColor="#000000"
+            android:textSize="16sp" />
+
+        <!-- WCA ID Input (EditText) -->
+
+        <EditText
+            android:id="@+id/editTextWCAId"
+            android:layout_width="196dp"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/enterWca"
+            android:background="#FFFFFF"
+            android:hint="e.g. 2021VISH01"
+            android:inputType="text"
+            android:maxLength="10"
+            android:padding="10dp"
+            android:textColor="#000000" />
+
+        <!-- Save Button -->
+
+    </RelativeLayout>
 
     <Switch
-        android:id="@+id/pbAverage"
+        android:id="@+id/pbAlert"
         android:layout_width="match_parent"
         android:layout_height="122dp"
-        android:background="@drawable/borderforsettings"
+        android:background="@drawable/borderforsettingstwo"
         android:checked="true"
         android:fontFamily="sans-serif-condensed-medium"
         android:padding="10dp"
-        android:text="PB Average Alert"
+        android:text="PB Alert"
         android:textColor="@color/black"
         android:textSize="22sp"
         android:textStyle="bold"
@@ -73,29 +109,7 @@
         app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.299"
-        tools:ignore="HardcodedText,UseSwitchCompatOrMaterialXml" />
-
-    <Switch
-        android:id="@+id/pbSingle"
-        android:layout_width="match_parent"
-        android:layout_height="122dp"
-        android:background="@drawable/borderforsettings"
-        android:checked="true"
-        android:fontFamily="sans-serif-condensed-medium"
-        android:padding="10dp"
-        android:text="PB Single Alert"
-        android:textColor="@color/black"
-        android:textSize="22sp"
-        android:textStyle="bold"
-        android:thumbTint="@color/green"
-        android:trackTint="@color/green"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.0"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.448"
+        app:layout_constraintVertical_bias="0.318"
         tools:ignore="HardcodedText,UseSwitchCompatOrMaterialXml" />
 
     <ToggleButton
@@ -105,10 +119,10 @@
         android:background="@drawable/borderforsettings"
         android:contentDescription="Change Mode"
         android:fontFamily="sans-serif-condensed-medium"
-        android:textColor="@color/black"
         android:gravity="center"
         android:padding="10dp"
         android:text="ToggleButton"
+        android:textColor="@color/black"
         android:textOff="TYPING MODE"
         android:textOn="TIMER MODE"
         android:textSize="24sp"
@@ -117,7 +131,7 @@
         app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.197"
+        app:layout_constraintVertical_bias="0.215"
         tools:ignore="HardcodedText" />
 
     <TextView

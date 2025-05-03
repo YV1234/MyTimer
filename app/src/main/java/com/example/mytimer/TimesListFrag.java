@@ -36,7 +36,8 @@ public class TimesListFrag extends Fragment {
     private Button shareButton;
     private EditText searchBar;
     private ArrayList timeList;
-    TimeAdapter timeAdapter;
+    private Button pbs;
+    private TimeAdapter timeAdapter;
     RecyclerView timeRecyclerView;
     public TimesListFrag(){
         // require a empty public constructor
@@ -47,6 +48,7 @@ public class TimesListFrag extends Fragment {
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view =  inflater.inflate(R.layout.times_list_frag, container, false);
         shareButton = view.findViewById(R.id.shareButton);
+        pbs = view.findViewById(R.id.pbs);
         searchBar = view.findViewById(R.id.searchBar);
         FrameLayout frameDelete = view.findViewById(R.id.frameDelete);
         DBHandler db = new DBHandler(getContext());
@@ -178,6 +180,14 @@ public class TimesListFrag extends Fragment {
                         startActivity(Intent.createChooser(shareIntent, "Share Result"));
                     }
                 });
+            }
+        });
+
+
+        pbs.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+
             }
         });
 
