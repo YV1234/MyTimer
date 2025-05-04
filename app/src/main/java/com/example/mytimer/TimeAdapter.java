@@ -85,6 +85,7 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
                     db.deleteSolve(selectedSolves.get(i).getId(), context);
                     howMany.setText((selectedSolves.size()-i) + " solves selected");
                     solves.remove(selectedSolves.get(i));
+                    backupSolves.remove(selectedSolves.get(i));
                 }
                 abortDelete.performClick();
                 notifyDataSetChanged();

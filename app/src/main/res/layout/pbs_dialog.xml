@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/pbsDialog"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:background="@drawable/time_list_bg">
+
+    <TextView
+        android:id="@+id/pbsTitle"
+        android:layout_width="70dp"
+        android:layout_height="37dp"
+        android:layout_alignParentTop="true"
+        android:layout_alignParentEnd="true"
+        android:layout_marginTop="32dp"
+        android:layout_marginEnd="211dp"
+        android:gravity="center"
+        android:text="PBs" />
+
+    <TextView
+        android:id="@+id/prsTitle"
+        android:layout_width="136dp"
+        android:layout_height="44dp"
+        android:layout_alignParentTop="true"
+        android:layout_alignParentEnd="true"
+        android:layout_marginTop="25dp"
+        android:layout_marginEnd="38dp"
+        android:gravity="center"
+        android:text="2022VISH01 PRs" />
+
+    <TextView
+        android:id="@+id/pbsAndprs"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentTop="true"
+        android:layout_alignParentEnd="true"
+        android:layout_marginTop="61dp"
+        android:layout_marginEnd="287dp"
+        android:gravity="center"
+        android:text="Single:\nAverage Of 5:\nMean Of 3:\nAverage Of 12:\nAverage Of 50:\nAverage Of 100"
+        tools:ignore="HardcodedText" />
+</RelativeLayout>
+

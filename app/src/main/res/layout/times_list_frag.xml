@@ -64,6 +64,27 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintVertical_bias="0.93" />
 
+    <Button
+        android:id="@+id/pbs"
+        android:layout_width="126dp"
+        android:layout_height="69dp"
+        android:backgroundTint="@color/white"
+        android:text="PBs"
+        android:textColor="@color/black"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        app:icon="@drawable/baseline_celebration_24"
+        app:iconGravity="end"
+        app:iconSize="28dp"
+        app:iconTint="@color/black"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@+id/shareButton"
+        app:layout_constraintHorizontal_bias="0.035"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.018"
+        tools:ignore="HardcodedText,SpeakableTextPresentCheck" />
+
     <FrameLayout
         android:id="@+id/frameDelete"
         android:layout_width="match_parent"
@@ -111,26 +132,5 @@
             android:textColor="@color/black"
             android:textSize="20sp" />
     </FrameLayout>
-
-    <Button
-        android:id="@+id/pbs"
-        android:layout_width="126dp"
-        android:layout_height="69dp"
-        android:backgroundTint="@color/white"
-        android:text="PBs"
-        android:textColor="@color/black"
-        android:textSize="15sp"
-        android:textStyle="bold"
-        app:icon="@drawable/baseline_celebration_24"
-        app:iconGravity="end"
-        app:iconSize="28dp"
-        app:iconTint="@color/black"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@+id/shareButton"
-        app:layout_constraintHorizontal_bias="0.035"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.018"
-        tools:ignore="HardcodedText,SpeakableTextPresentCheck" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

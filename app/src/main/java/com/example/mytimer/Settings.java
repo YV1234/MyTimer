@@ -257,6 +257,9 @@ public class Settings extends Fragment {
                     saveWcaId.setText("SAVE WCA ID");
                     editWcaId.setEnabled(true);
                     editWcaId.setTypeface(null, Typeface.NORMAL);
+                    editWcaId.requestFocus();
+                    InputMethodManager imm = (InputMethodManager) requireContext().getSystemService(Context.INPUT_METHOD_SERVICE);
+                    imm.showSoftInput(editWcaId, InputMethodManager.SHOW_IMPLICIT);
                     return;
                 }
 
@@ -268,9 +271,11 @@ public class Settings extends Fragment {
                 imm.hideSoftInputFromWindow(editWcaId.getWindowToken(), 0);
 
                 if(id.isEmpty()) {
+                    if(!prefs.getString("wcaId", "").isEmpty()) {
+                        Toast.makeText(getContext(), "Removed WCA ID", Toast.LENGTH_SHORT).show();
+                    }
                     editor.putString("wcaId", "");
                     editor.apply();
-                    Toast.makeText(getContext(), "Removed WCA ID", Toast.LENGTH_SHORT).show();
                     return;
                 }
 
@@ -290,14 +295,15 @@ public class Settings extends Fragment {
                     public void onResponse(@NonNull Call call, @NonNull Response response) throws IOException {
                         requireActivity().runOnUiThread(() -> {
                             if (response.isSuccessful()) {
-                                Toast.makeText(getContext(), "WCA ID saved!", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(getContext(), "Added WCA ID", Toast.LENGTH_SHORT).show();
                                 editor.putString("wcaId", id.toUpperCase());
                                 editor.apply();
                                 saveWcaId.setText("EDIT WCA ID");
                                 editWcaId.setEnabled(false);
+                                editWcaId.setText(id.toUpperCase());
                                 editWcaId.setTypeface(null, Typeface.BOLD);
                             } else {
-                                Toast.makeText(getContext(), "WCA ID not found", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(getContext(), "Invalid WCA ID", Toast.LENGTH_SHORT).show();
                             }
                         });
                     }

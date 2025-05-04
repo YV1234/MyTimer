@@ -328,7 +328,7 @@ public class TimerFrag extends Fragment {
 
             @Override
             public void onWatchStop() {
-
+                enableNavigationButton(navigation);
                 if(inspectionFinished) {
                     updating = true;
                     saveTime = currentT;
@@ -389,6 +389,7 @@ public class TimerFrag extends Fragment {
                     add.performClick();
                     return;
                 }
+                disableNavigationButton(navigation);
                 running[0] = !running[0];
                 if(running[0]) {
                     if(inspection && !isInspecting && !isTiming) {
@@ -937,6 +938,19 @@ public class TimerFrag extends Fragment {
             button.setClickable(true);
         }, duration);
     }
+
+    private void disableNavigationButton(BottomNavigationView button) {
+        for (int i = 0; i < button.getMenu().size(); i++) {
+            button.getMenu().getItem(i).setEnabled(false);
+        }
+    }
+
+    private void enableNavigationButton(BottomNavigationView button) {
+        for (int i = 0; i < button.getMenu().size(); i++) {
+            button.getMenu().getItem(i).setEnabled(true);
+        }
+    }
+
     private void hideImageButton(ImageButton button, boolean now) {
         if(button.getAlpha() == 0f) {
             return;

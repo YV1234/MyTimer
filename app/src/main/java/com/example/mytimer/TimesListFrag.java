@@ -89,6 +89,7 @@ public class TimesListFrag extends Fragment {
         shareButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                hideFrame(frameDelete);
                 View solvesShare = inflater.inflate(R.layout.share_solves_dialog, null);
                 AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
                 builder.setView(solvesShare);
@@ -187,7 +188,14 @@ public class TimesListFrag extends Fragment {
         pbs.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-
+                hideFrame(frameDelete);
+                View pbs = inflater.inflate(R.layout.pbs_dialog, null);
+                AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
+                builder.setView(pbs);
+                AlertDialog dialogPbs = builder.create();
+                dialogPbs.show();
+                Objects.requireNonNull(dialogPbs.getWindow()).setBackgroundDrawableResource(android.R.color.transparent);
+                dialogPbs.getWindow().getDecorView().clearFocus();
             }
         });
 
@@ -223,5 +231,11 @@ public class TimesListFrag extends Fragment {
         }, 600);
 
         return "";
+    }
+
+    private void hideFrame(FrameLayout frameDelete) {
+        if(frameDelete.getVisibility() == View.VISIBLE) {
+            frameDelete.findViewById(R.id.abortDelete).performClick();
+        }
     }
 }
