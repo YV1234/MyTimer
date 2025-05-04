@@ -43,4 +43,9 @@
         android:defaultValue="none"
         />
 
+    <EditTextPrefrence
+        android:key="wcaId"
+        android:title="wcaID"
+        android:defaultValue=""/>
+
 </preferences>

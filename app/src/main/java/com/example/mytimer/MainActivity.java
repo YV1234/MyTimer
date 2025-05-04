@@ -56,6 +56,7 @@ public class MainActivity extends AppCompatActivity {
             editor.putBoolean("singleAlert", true);
             editor.putBoolean("averageAlert", true);
             editor.putString("inspectAlert", "none");
+            editor.putString("wcaId", "");
             editor.apply();
         }
 

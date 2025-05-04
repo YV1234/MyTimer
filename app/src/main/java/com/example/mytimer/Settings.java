@@ -1,5 +1,7 @@
 package com.example.mytimer;
 
+import static android.content.Context.MODE_PRIVATE;
+
 import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.content.Context;
@@ -14,6 +16,7 @@ import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CompoundButton;
+import android.widget.EditText;
 import android.widget.SeekBar;
 import android.widget.Spinner;
 import android.widget.Switch;
@@ -23,6 +26,9 @@ import android.widget.ToggleButton;
 import androidx.fragment.app.Fragment;
 
 import java.util.Objects;
+
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
 
 public class Settings extends Fragment {
     @SuppressLint("UseSwitchCompatOrMaterialCode")
@@ -39,6 +45,8 @@ public class Settings extends Fragment {
     private ToggleButton modeButton;
     private Button addOne;
     private Button minusOne;
+    private Button saveWcaId;
+    private EditText editWcaId;
 
 
     public Settings(){
@@ -58,6 +66,8 @@ public class Settings extends Fragment {
         screen = view.findViewById(R.id.screenSettings);
         addOne = view.findViewById(R.id.addOne);
         minusOne = view.findViewById(R.id.minusOne);
+        saveWcaId = view.findViewById(R.id.savewca);
+        editWcaId = view.findViewById(R.id.editTextWCAId);
         DBHandler db = new DBHandler(getContext());
         Spinner spinner = view.findViewById(R.id.spinner);
         String[] options = {"Sound", "Vibrate", "Both", "None"};
@@ -68,7 +78,7 @@ public class Settings extends Fragment {
         spinner.setAdapter(adapter);
         spinner.setDropDownVerticalOffset(80);
 
-        SharedPreferences prefs = getActivity().getSharedPreferences("app_preferences", Context.MODE_PRIVATE);
+        SharedPreferences prefs = getActivity().getSharedPreferences("app_preferences", MODE_PRIVATE);
 
         sizeText.setText("Scramble Size: " + prefs.getInt("sizeScram", 26));
         sizeScram.setProgress(prefs.getInt("sizeScram", 26));
@@ -219,6 +229,24 @@ public class Settings extends Fragment {
 
                 editor.apply();
             }
+        });
+
+
+        saveWcaId.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if(editWcaId.getText().toString().contains("EDIT")) {
+
+                }
+
+                SharedPreferences.Editor editor = prefs.edit();
+                OkHttpClient client = new OkHttpClient();
+                String url = "https://www.worldcubeassociation.org/api/v0/persons/" + editWcaId.getText().toString();
+
+                Request request = new Request.Builder().url(url).build();
+
+
+             }
         });
 
 //        resetButton.setOnClickListener(new View.OnClickListener() {

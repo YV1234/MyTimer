@@ -10,42 +10,25 @@
     android:focusable="auto"
     tools:ignore="SpeakableTextPresentCheck">
 
-    <RelativeLayout
+
+    <EditText
+        android:id="@+id/editTextWCAId"
         android:layout_width="match_parent"
-        android:layout_height="105dp"
-        android:background="@drawable/borderforsettingstwo"
+        android:layout_height="95dp"
+        android:layout_marginTop="4dp"
+        android:background="@color/white"
+        android:gravity="start|center_vertical"
+        android:hint="e.g. 2022VISH01"
+        android:inputType="text"
+        android:maxLength="10"
+        android:paddingStart="10dp"
+        android:textColor="#000000"
         app:layout_constraintBottom_toTopOf="@+id/pbAlert"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/inspectionTog">
-
-        <TextView
-            android:id="@+id/enterWca"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
-            android:text="Enter your WCA ID"
-            android:textColor="#000000"
-            android:textSize="16sp" />
-
-        <!-- WCA ID Input (EditText) -->
-
-        <EditText
-            android:id="@+id/editTextWCAId"
-            android:layout_width="196dp"
-            android:layout_height="wrap_content"
-            android:layout_below="@id/enterWca"
-            android:background="#FFFFFF"
-            android:hint="e.g. 2021VISH01"
-            android:inputType="text"
-            android:maxLength="10"
-            android:padding="10dp"
-            android:textColor="#000000" />
-
-        <!-- Save Button -->
-
-    </RelativeLayout>
+        app:layout_constraintTop_toBottomOf="@+id/inspectionTog"
+        app:layout_constraintVertical_bias="1.0" />
 
     <Switch
         android:id="@+id/pbAlert"
@@ -109,7 +92,7 @@
         app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.318"
+        app:layout_constraintVertical_bias="0.332"
         tools:ignore="HardcodedText,UseSwitchCompatOrMaterialXml" />
 
     <ToggleButton
@@ -131,7 +114,7 @@
         app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.215"
+        app:layout_constraintVertical_bias="0.228"
         tools:ignore="HardcodedText" />
 
     <TextView
@@ -226,7 +209,20 @@
         app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.003" />
+        app:layout_constraintVertical_bias="0.0" />
 
+    <Button
+        android:id="@+id/savewca"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:backgroundTint="@color/black"
+        android:text="SAVE WCA ID"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toBottomOf="@+id/editTextWCAId"
+        app:layout_constraintEnd_toEndOf="@+id/editTextWCAId"
+        app:layout_constraintHorizontal_bias="0.946"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@+id/editTextWCAId"
+        app:layout_constraintVertical_bias="0.5" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
