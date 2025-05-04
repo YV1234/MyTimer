@@ -15,19 +15,18 @@
         android:id="@+id/editTextWCAId"
         android:layout_width="match_parent"
         android:layout_height="95dp"
-        android:layout_marginTop="4dp"
         android:background="@color/white"
-        android:gravity="start|center_vertical"
+        android:gravity="center_vertical"
         android:hint="e.g. 2022VISH01"
         android:inputType="text"
         android:maxLength="10"
         android:paddingStart="10dp"
         android:textColor="#000000"
-        app:layout_constraintBottom_toTopOf="@+id/pbAlert"
+        app:layout_constraintBottom_toTopOf="@+id/inspectionTog"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/inspectionTog"
+        app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintVertical_bias="1.0" />
 
     <Switch
@@ -92,14 +91,14 @@
         app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.332"
+        app:layout_constraintVertical_bias="0.451"
         tools:ignore="HardcodedText,UseSwitchCompatOrMaterialXml" />
 
     <ToggleButton
         android:id="@+id/modeButton"
         android:layout_width="match_parent"
         android:layout_height="73dp"
-        android:background="@drawable/borderforsettings"
+        android:background="@drawable/wcaidborder"
         android:contentDescription="Change Mode"
         android:fontFamily="sans-serif-condensed-medium"
         android:gravity="center"
@@ -109,12 +108,12 @@
         android:textOff="TYPING MODE"
         android:textOn="TIMER MODE"
         android:textSize="24sp"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toTopOf="@+id/editTextWCAId"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.228"
+        app:layout_constraintVertical_bias="1.0"
         tools:ignore="HardcodedText" />
 
     <TextView

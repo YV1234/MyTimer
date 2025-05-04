@@ -8,10 +8,13 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.os.Bundle;
 import android.view.LayoutInflater;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
@@ -21,14 +24,21 @@ import android.widget.SeekBar;
 import android.widget.Spinner;
 import android.widget.Switch;
 import android.widget.TextView;
+import android.widget.Toast;
 import android.widget.ToggleButton;
 
+import androidx.activity.OnBackPressedCallback;
+import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 
+import java.io.IOException;
 import java.util.Objects;
 
+import okhttp3.Call;
+import okhttp3.Callback;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
+import okhttp3.Response;
 
 public class Settings extends Fragment {
     @SuppressLint("UseSwitchCompatOrMaterialCode")
@@ -112,7 +122,13 @@ public class Settings extends Fragment {
             modeButton.setChecked(true);
         }
 
+        editWcaId.setText(prefs.getString("wcaId", ""));
 
+        if(!editWcaId.getText().toString().isEmpty()) {
+            saveWcaId.setText("EDIT WCA ID");
+            editWcaId.setEnabled(false);
+            editWcaId.setTypeface(null, Typeface.BOLD);
+        }
 
         inspectionTog.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
@@ -235,18 +251,59 @@ public class Settings extends Fragment {
         saveWcaId.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                if(editWcaId.getText().toString().contains("EDIT")) {
+                editWcaId.clearFocus();
 
+                if(saveWcaId.getText().toString().contains("EDIT")) {
+                    saveWcaId.setText("SAVE WCA ID");
+                    editWcaId.setEnabled(true);
+                    editWcaId.setTypeface(null, Typeface.NORMAL);
+                    return;
                 }
 
                 SharedPreferences.Editor editor = prefs.edit();
                 OkHttpClient client = new OkHttpClient();
-                String url = "https://www.worldcubeassociation.org/api/v0/persons/" + editWcaId.getText().toString();
+                String id = editWcaId.getText().toString();
+
+                InputMethodManager imm = (InputMethodManager) requireContext().getSystemService(Context.INPUT_METHOD_SERVICE);
+                imm.hideSoftInputFromWindow(editWcaId.getWindowToken(), 0);
+
+                if(id.isEmpty()) {
+                    editor.putString("wcaId", "");
+                    editor.apply();
+                    Toast.makeText(getContext(), "Removed WCA ID", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+
+                String url = "https://www.worldcubeassociation.org/api/v0/persons/" + id;
 
                 Request request = new Request.Builder().url(url).build();
 
+                client.newCall(request).enqueue(new Callback() {
+                    @Override
+                    public void onFailure(@NonNull Call call, @NonNull IOException e) {
+                        requireActivity().runOnUiThread(() ->
+                                Toast.makeText(getContext(), "Invalid WCA ID", Toast.LENGTH_SHORT).show()
+                        );
+                    }
 
-             }
+                    @Override
+                    public void onResponse(@NonNull Call call, @NonNull Response response) throws IOException {
+                        requireActivity().runOnUiThread(() -> {
+                            if (response.isSuccessful()) {
+                                Toast.makeText(getContext(), "WCA ID saved!", Toast.LENGTH_SHORT).show();
+                                editor.putString("wcaId", id.toUpperCase());
+                                editor.apply();
+                                saveWcaId.setText("EDIT WCA ID");
+                                editWcaId.setEnabled(false);
+                                editWcaId.setTypeface(null, Typeface.BOLD);
+                            } else {
+                                Toast.makeText(getContext(), "WCA ID not found", Toast.LENGTH_SHORT).show();
+                            }
+                        });
+                    }
+                });
+
+            }
         });
 
 //        resetButton.setOnClickListener(new View.OnClickListener() {
