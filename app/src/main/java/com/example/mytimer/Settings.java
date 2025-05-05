@@ -20,6 +20,7 @@ import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CompoundButton;
 import android.widget.EditText;
+import android.widget.ProgressBar;
 import android.widget.SeekBar;
 import android.widget.Spinner;
 import android.widget.Switch;
@@ -31,6 +32,8 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -61,6 +64,7 @@ public class Settings extends Fragment {
     private Button minusOne;
     private Button saveWcaId;
     private EditText editWcaId;
+    private ProgressBar loading;
 
 
     public Settings(){
@@ -82,6 +86,7 @@ public class Settings extends Fragment {
         minusOne = view.findViewById(R.id.minusOne);
         saveWcaId = view.findViewById(R.id.savewca);
         editWcaId = view.findViewById(R.id.editTextWCAId);
+        loading = view.findViewById(R.id.loadingSpinner);
         DBHandler db = new DBHandler(getContext());
         Spinner spinner = view.findViewById(R.id.spinner);
         String[] options = {"Sound", "Vibrate", "Both", "None"};
@@ -268,6 +273,9 @@ public class Settings extends Fragment {
                     return;
                 }
 
+                BottomNavigationView navigation = requireActivity().findViewById(R.id.bottomNavigationView);
+                TimerFrag disableNavi = new TimerFrag();
+                disableNavi.disableNavigationButton(navigation);
                 SharedPreferences.Editor editor = prefs.edit();
                 OkHttpClient client = new OkHttpClient();
                 String id = editWcaId.getText().toString();
@@ -316,6 +324,9 @@ public class Settings extends Fragment {
                                     editWcaId.setEnabled(false);
                                     editWcaId.setText(id.toUpperCase());
                                     editWcaId.setTypeface(null, Typeface.BOLD);
+                                    BottomNavigationView navigation = requireActivity().findViewById(R.id.bottomNavigationView);
+                                    TimerFrag enableNavi = new TimerFrag();
+                                    enableNavi.enableNavigationButton(navigation);
                                 } catch (JSONException e) {
 
                                 }

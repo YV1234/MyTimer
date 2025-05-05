@@ -939,13 +939,13 @@ public class TimerFrag extends Fragment {
         }, duration);
     }
 
-    private void disableNavigationButton(BottomNavigationView button) {
+    public void disableNavigationButton(BottomNavigationView button) {
         for (int i = 0; i < button.getMenu().size(); i++) {
             button.getMenu().getItem(i).setEnabled(false);
         }
     }
 
-    private void enableNavigationButton(BottomNavigationView button) {
+    public void enableNavigationButton(BottomNavigationView button) {
         for (int i = 0; i < button.getMenu().size(); i++) {
             button.getMenu().getItem(i).setEnabled(true);
         }

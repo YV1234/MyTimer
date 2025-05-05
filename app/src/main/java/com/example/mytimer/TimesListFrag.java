@@ -19,6 +19,7 @@ import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.ProgressBar;
 import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -28,6 +29,8 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -48,7 +51,10 @@ public class TimesListFrag extends Fragment {
     private ArrayList timeList;
     private Button pbs;
     private TimeAdapter timeAdapter;
-    RecyclerView timeRecyclerView;
+    private RecyclerView timeRecyclerView;
+    private ProgressBar loading;
+    private View screen;
+
     public TimesListFrag(){
         // require a empty public constructor
     }
@@ -63,10 +69,9 @@ public class TimesListFrag extends Fragment {
         FrameLayout frameDelete = view.findViewById(R.id.frameDelete);
         DBHandler db = new DBHandler(getContext());
         SharedPreferences prefs = getActivity().getSharedPreferences("app_preferences", MODE_PRIVATE);
-
-
+        loading = view.findViewById(R.id.loadingSpinner);
         timeAdapter = db.resetRecycleView(getContext(), searchBar, frameDelete);
-
+        screen = view.findViewById(R.id.screenListTimes);
         timeRecyclerView = view.findViewById(R.id.recyclerView);
         timeRecyclerView.setLayoutManager(new GridLayoutManager(requireContext(), 3));
         timeRecyclerView.setAdapter(timeAdapter);
@@ -199,6 +204,12 @@ public class TimesListFrag extends Fragment {
         pbs.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                if(loading.getVisibility() == View.VISIBLE) {
+                    return;
+                }
+
+                BottomNavigationView navigation = requireActivity().findViewById(R.id.bottomNavigationView);
+                TimerFrag disableNavi = new TimerFrag();
                 SharedViewModel viewModel = new ViewModelProvider(requireActivity()).get(SharedViewModel.class);
                 hideFrame(frameDelete);
                 View pbs = inflater.inflate(R.layout.pbs_dialog, null);
@@ -214,6 +225,8 @@ public class TimesListFrag extends Fragment {
                 dialogPbs.getWindow().getDecorView().clearFocus();
 
                 if(viewModel.getCurrentPrs().getValue() == null || !viewModel.getLastWcaId().getValue().equals(prefs.getString("wcaId", ""))) {
+                    disableNavi.disableNavigationButton(navigation);
+                    loading.setVisibility(View.VISIBLE);
                     setRecords(prefs, "222", recordsText, prsText, dialogPbs);
                     viewModel.setLastWcaId(prefs.getString("wcaId", ""));
                 } else {
@@ -272,7 +285,7 @@ public class TimesListFrag extends Fragment {
         }
     }
 
-    public void getPrs(SharedPreferences prefs, String event, TextView prsText, AlertDialog dialogPbs) {
+    public void setPrs(SharedPreferences prefs, String event, TextView prsText, AlertDialog dialogPbs) {
         OkHttpClient client = new OkHttpClient();
         String[] prs = new String[]{"N/A", "N/A"};
         String id = prefs.getString("wcaId", "");
@@ -329,8 +342,12 @@ public class TimesListFrag extends Fragment {
                         String text = "• Single: " + prs[0] + "\n\n• Average of 5: " + prs[1];
                         prsText.setText(text);
                         viewModel.setCurrentPrs(text);
-
                         dialogPbs.show();
+
+                        BottomNavigationView navigation = requireActivity().findViewById(R.id.bottomNavigationView);
+                        TimerFrag enableNavi = new TimerFrag();
+                        enableNavi.enableNavigationButton(navigation);
+                        loading.setVisibility(View.INVISIBLE);
 
                     });
                 }
@@ -407,10 +424,10 @@ public class TimesListFrag extends Fragment {
                                     "\n\n• NR Ao5: " + sRecords[5];
                             recordsText.setText(text);
                             viewModel.setCurrentRecords(text);
-                            getPrs(prefs, "222", prsText, dialogPbs);
+                            setPrs(prefs, "222", prsText, dialogPbs);
 
                         } catch (JSONException e) {
-                            getPrs(prefs, "222", prsText, dialogPbs);
+                            setPrs(prefs, "222", prsText, dialogPbs);
                         }
                     });
                 }
