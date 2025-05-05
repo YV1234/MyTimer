@@ -30,6 +30,10 @@ import android.widget.ToggleButton;
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
+
+import org.json.JSONException;
+import org.json.JSONObject;
 
 import java.io.IOException;
 import java.util.Objects;
@@ -252,6 +256,7 @@ public class Settings extends Fragment {
             @Override
             public void onClick(View v) {
                 editWcaId.clearFocus();
+                SharedViewModel viewModel = new ViewModelProvider(requireActivity()).get(SharedViewModel.class);
 
                 if(saveWcaId.getText().toString().contains("EDIT")) {
                     saveWcaId.setText("SAVE WCA ID");
@@ -274,6 +279,7 @@ public class Settings extends Fragment {
                     if(!prefs.getString("wcaId", "").isEmpty()) {
                         Toast.makeText(getContext(), "Removed WCA ID", Toast.LENGTH_SHORT).show();
                     }
+                    viewModel.setLastWcaId(prefs.getString("wcaId", ""));
                     editor.putString("wcaId", "");
                     editor.apply();
                     return;
@@ -293,19 +299,34 @@ public class Settings extends Fragment {
 
                     @Override
                     public void onResponse(@NonNull Call call, @NonNull Response response) throws IOException {
-                        requireActivity().runOnUiThread(() -> {
-                            if (response.isSuccessful()) {
-                                Toast.makeText(getContext(), "Added WCA ID", Toast.LENGTH_SHORT).show();
-                                editor.putString("wcaId", id.toUpperCase());
-                                editor.apply();
-                                saveWcaId.setText("EDIT WCA ID");
-                                editWcaId.setEnabled(false);
-                                editWcaId.setText(id.toUpperCase());
-                                editWcaId.setTypeface(null, Typeface.BOLD);
-                            } else {
+                        if (response.isSuccessful()) {
+                            String responseData = response.body().string();
+                            requireActivity().runOnUiThread(() -> {
+                                try {
+                                    JSONObject json = new JSONObject(responseData);
+                                    String country = json.getJSONObject("person").getJSONObject("country").getString("id");
+                                    String conti = json.getJSONObject("person").getJSONObject("country").getString("continent_id");
+                                    Toast.makeText(getContext(), "Added WCA ID", Toast.LENGTH_SHORT).show();
+                                    viewModel.setLastWcaId(prefs.getString("wcaId", ""));
+                                    editor.putString("wcaId", id.toUpperCase());
+                                    editor.putString("country", country);
+                                    editor.putString("conti", conti);
+                                    editor.apply();
+                                    saveWcaId.setText("EDIT WCA ID");
+                                    editWcaId.setEnabled(false);
+                                    editWcaId.setText(id.toUpperCase());
+                                    editWcaId.setTypeface(null, Typeface.BOLD);
+                                } catch (JSONException e) {
+
+                                }
+
+                            });
+                        } else {
+                            requireActivity().runOnUiThread(() -> {
                                 Toast.makeText(getContext(), "Invalid WCA ID", Toast.LENGTH_SHORT).show();
-                            }
-                        });
+                            });
+                        }
+
                     }
                 });
 

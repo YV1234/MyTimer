@@ -1,8 +1,7 @@
 package com.example.mytimer;
 
-import static android.content.Context.CLIPBOARD_SERVICE;
+import static android.content.Context.MODE_PRIVATE;
 import static android.widget.Toast.LENGTH_SHORT;
-import static androidx.core.content.ContextCompat.getSystemService;
 
 import android.annotation.SuppressLint;
 import android.app.AlertDialog;
@@ -10,7 +9,7 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
-import android.graphics.drawable.Drawable;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Handler;
 import android.view.LayoutInflater;
@@ -21,16 +20,27 @@ import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.RadioGroup;
+import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.core.content.ContextCompat;
+import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.GridLayoutManager;
-import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Objects;
+
+import okhttp3.Call;
+import okhttp3.Callback;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.Response;
 
 public class TimesListFrag extends Fragment {
     private Button shareButton;
@@ -52,6 +62,7 @@ public class TimesListFrag extends Fragment {
         searchBar = view.findViewById(R.id.searchBar);
         FrameLayout frameDelete = view.findViewById(R.id.frameDelete);
         DBHandler db = new DBHandler(getContext());
+        SharedPreferences prefs = getActivity().getSharedPreferences("app_preferences", MODE_PRIVATE);
 
 
         timeAdapter = db.resetRecycleView(getContext(), searchBar, frameDelete);
@@ -188,14 +199,36 @@ public class TimesListFrag extends Fragment {
         pbs.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                SharedViewModel viewModel = new ViewModelProvider(requireActivity()).get(SharedViewModel.class);
                 hideFrame(frameDelete);
                 View pbs = inflater.inflate(R.layout.pbs_dialog, null);
+                String id;
+                TextView idTitle = pbs.findViewById(R.id.usernameTitle);
+                TextView prsText = pbs.findViewById(R.id.prsText);
+                TextView recordsText = pbs.findViewById(R.id.recordsText);
                 AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
                 builder.setView(pbs);
                 AlertDialog dialogPbs = builder.create();
-                dialogPbs.show();
+                //dialogPbs.show();
                 Objects.requireNonNull(dialogPbs.getWindow()).setBackgroundDrawableResource(android.R.color.transparent);
                 dialogPbs.getWindow().getDecorView().clearFocus();
+
+                if(viewModel.getCurrentPrs().getValue() == null || !viewModel.getLastWcaId().getValue().equals(prefs.getString("wcaId", ""))) {
+                    setRecords(prefs, "222", recordsText, prsText, dialogPbs);
+                    viewModel.setLastWcaId(prefs.getString("wcaId", ""));
+                } else {
+                    recordsText.setText(viewModel.getCurrentRecords().getValue());
+                    prsText.setText(viewModel.getCurrentPrs().getValue());
+                    dialogPbs.show();
+                }
+
+
+                id = prefs.getString("wcaId", "");
+                if(id.isEmpty()) {
+                    idTitle.setText("Guest");
+                } else {
+                    idTitle.setText(prefs.getString("wcaId", ""));
+                }
             }
         });
 
@@ -237,5 +270,153 @@ public class TimesListFrag extends Fragment {
         if(frameDelete.getVisibility() == View.VISIBLE) {
             frameDelete.findViewById(R.id.abortDelete).performClick();
         }
+    }
+
+    public void getPrs(SharedPreferences prefs, String event, TextView prsText, AlertDialog dialogPbs) {
+        OkHttpClient client = new OkHttpClient();
+        String[] prs = new String[]{"N/A", "N/A"};
+        String id = prefs.getString("wcaId", "");
+        SharedPreferences.Editor editor = prefs.edit();
+        String url = "https://www.worldcubeassociation.org/api/v0/persons/" + id;
+        Request request = new Request.Builder().url(url).build();
+
+        client.newCall(request).enqueue(new Callback() {
+            @Override
+            public void onFailure(@NonNull Call call, @NonNull IOException e) {
+                requireActivity().runOnUiThread(() ->
+                        Toast.makeText(getContext(), "Invalid WCA ID", Toast.LENGTH_SHORT).show()
+                );
+            }
+
+            @SuppressLint("SetTextI18n")
+            @Override
+            public void onResponse(@NonNull Call call, @NonNull Response response) throws IOException {
+                if (response.isSuccessful()) {
+                    String responseData = response.body().string();
+
+                    requireActivity().runOnUiThread(() -> {
+                        try {
+                            JSONObject json = new JSONObject(responseData);
+                            JSONObject personalRecords = json.getJSONObject("personal_records");
+
+                            if (personalRecords.has(event)) {
+                                JSONObject eventPRs = personalRecords.getJSONObject(event);
+                                int single = eventPRs.getJSONObject("single").getInt("best");
+                                int average = -1;
+                                if(eventPRs.has("average")) {
+                                    average = eventPRs.getJSONObject("average").getInt("best");
+                                }
+
+                                double singleSec = single / 100.00;
+                                double averageSec = 0;
+                                if(average != -1) {
+                                    averageSec = average/100.00;
+                                }
+
+                                String averagePr = String.valueOf(averageSec);
+                                if(averageSec == 0) {
+                                    averagePr = "N/A";
+                                }
+
+                                prs[0] = String.valueOf(singleSec);
+                                prs[1] = averagePr;
+                             }
+                        } catch (JSONException e) {
+
+                        }
+
+                        SharedViewModel viewModel = new ViewModelProvider(requireActivity()).get(SharedViewModel.class);
+                        String text = "• Single: " + prs[0] + "\n\n• Average of 5: " + prs[1];
+                        prsText.setText(text);
+                        viewModel.setCurrentPrs(text);
+
+                        dialogPbs.show();
+
+                    });
+                }
+            }
+        });
+    }
+
+    public void setRecords(SharedPreferences prefs, String event, TextView recordsText, TextView prsText, AlertDialog dialogPbs) {
+        OkHttpClient client = new OkHttpClient();
+        SharedPreferences.Editor editor = prefs.edit();
+        String url = "https://www.worldcubeassociation.org/api/v0/records";
+        Request request = new Request.Builder().url(url).build();
+        double[] records = new double[6];
+        String[] sRecords = new String[6];
+
+        client.newCall(request).enqueue(new Callback() {
+            @Override
+            public void onFailure(@NonNull Call call, @NonNull IOException e) {
+                requireActivity().runOnUiThread(() ->
+                        Toast.makeText(getContext(), "Couldn't retrieve records", Toast.LENGTH_SHORT).show()
+                );
+            }
+
+            @SuppressLint("SetTextI18n")
+            @Override
+            public void onResponse(@NonNull Call call, @NonNull Response response) throws IOException {
+                if (response.isSuccessful()) {
+                    String responseData = response.body().string();
+
+                    requireActivity().runOnUiThread(() -> {
+                        try {
+                            JSONObject json = new JSONObject(responseData);
+                            JSONObject wrs = json.getJSONObject("world_records");
+                            JSONObject eventWrs = wrs.getJSONObject(event);
+                            int wrSingle = eventWrs.getInt("single");
+                            records[0] = wrSingle/100.00;
+                            int wrAverage = eventWrs.getInt("average");
+                            records[1] = wrAverage/100.00;
+
+                            JSONObject crs = json.getJSONObject("continental_records");
+                            JSONObject eventCrs = crs.getJSONObject(prefs.getString("conti", "Europe")).getJSONObject(event);
+                            int crSingle = eventCrs.getInt("single");
+                            records[2] = crSingle/100.00;
+                            int crAverage = -1;
+                            if(eventCrs.has("average")) {
+                                crAverage = eventCrs.getInt("average");
+                                records[3] = crAverage/100.00;
+                            }
+
+                            JSONObject nrs = json.getJSONObject("national_records");
+                            JSONObject eventNrs = nrs.getJSONObject(prefs.getString("country", "Israel")).getJSONObject(event);
+                            int nrSingle = -1;
+                            int nrAverage = -1;
+                            if(eventNrs.has("single")) {
+                                nrSingle = eventNrs.getInt("single");
+                                records[4] = nrSingle/100.00;
+                                if(eventNrs.has("average")) {
+                                    nrAverage = eventNrs.getInt("average");
+                                    records[5] = nrAverage/100.00;
+                                }
+                            }
+
+                            for(int i = 0 ; i < 6 ; i++) {
+                                sRecords[i] = "N/A";
+                                if(records[i] != 0) sRecords[i] = String.valueOf(records[i]);
+                            }
+
+                            SharedViewModel viewModel = new ViewModelProvider(requireActivity()).get(SharedViewModel.class);
+                            String text = "• WR Single: " + sRecords[0] +
+                                    "\n\n• CR Single: " + sRecords[2] +
+                                    "\n\n• NR Single: " + sRecords[4] +
+                                    "\n\n\n• WR Ao5: " + sRecords[1] +
+                                    "\n\n• CR Ao5: " + sRecords[3] +
+                                    "\n\n• NR Ao5: " + sRecords[5];
+                            recordsText.setText(text);
+                            viewModel.setCurrentRecords(text);
+                            getPrs(prefs, "222", prsText, dialogPbs);
+
+                        } catch (JSONException e) {
+                            getPrs(prefs, "222", prsText, dialogPbs);
+                        }
+                    });
+                }
+            }
+        });
+
+
     }
 }

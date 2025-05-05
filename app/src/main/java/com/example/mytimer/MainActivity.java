@@ -4,6 +4,8 @@ import android.content.SharedPreferences;
 import android.content.res.Resources;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
+import android.view.LayoutInflater;
+import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -42,6 +44,8 @@ public class MainActivity extends AppCompatActivity {
         SharedPreferences prefs = getSharedPreferences("app_preferences", MODE_PRIVATE);
 
 
+
+
         viewModel.setDeletedLast(false);
 
         if (!prefs.contains("is_first_time")) {
@@ -57,8 +61,12 @@ public class MainActivity extends AppCompatActivity {
             editor.putBoolean("averageAlert", true);
             editor.putString("inspectAlert", "none");
             editor.putString("wcaId", "");
+            editor.putString("country", "Israel");
+            editor.putString("conti", "_Europe");
             editor.apply();
         }
+
+
 
         if (savedInstanceState == null) {
             Fragment defaultFragment = new TimerFrag();
@@ -99,8 +107,6 @@ public class MainActivity extends AppCompatActivity {
                 currentFragment = selectedFragment;
                 return true;
             }
-
-
 
             return false;
         });

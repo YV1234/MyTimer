@@ -48,4 +48,14 @@
         android:title="wcaID"
         android:defaultValue=""/>
 
+    <CountryPrefrence
+        android:key="country"
+        android:title="country"
+        android:defaultValue="Israel"/>
+
+    <ContiPrefrence
+        android:key="conti"
+        android:title="continent"
+        android:defaultValue="_Europe"/>
+
 </preferences>
