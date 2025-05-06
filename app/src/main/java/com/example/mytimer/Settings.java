@@ -31,6 +31,7 @@ import android.widget.ToggleButton;
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.LifecycleObserver;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
@@ -75,10 +76,10 @@ public class Settings extends Fragment {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view =  inflater.inflate(R.layout.settings, container, false);
-
         inspectionTog = view.findViewById(R.id.inspectionTog);
         layoutTog = view.findViewById(R.id.LayoutTog);
         sizeScram = view.findViewById(R.id.sizeBar);
+        loading = view.findViewById(R.id.loadingSpinner2);
         modeButton = view.findViewById(R.id.modeButton);
         sizeText = view.findViewById(R.id.titleSize);
         screen = view.findViewById(R.id.screenSettings);
@@ -86,7 +87,6 @@ public class Settings extends Fragment {
         minusOne = view.findViewById(R.id.minusOne);
         saveWcaId = view.findViewById(R.id.savewca);
         editWcaId = view.findViewById(R.id.editTextWCAId);
-        loading = view.findViewById(R.id.loadingSpinner);
         DBHandler db = new DBHandler(getContext());
         Spinner spinner = view.findViewById(R.id.spinner);
         String[] options = {"Sound", "Vibrate", "Both", "None"};
@@ -260,6 +260,9 @@ public class Settings extends Fragment {
         saveWcaId.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                if(loading.getVisibility() == View.VISIBLE) {
+                    return;
+                }
                 editWcaId.clearFocus();
                 SharedViewModel viewModel = new ViewModelProvider(requireActivity()).get(SharedViewModel.class);
 
@@ -290,7 +293,10 @@ public class Settings extends Fragment {
                     viewModel.setLastWcaId(prefs.getString("wcaId", ""));
                     editor.putString("wcaId", "");
                     editor.apply();
+                    disableNavi.enableNavigationButton(navigation);
                     return;
+                } else {
+                    loading.setVisibility(View.VISIBLE);
                 }
 
                 String url = "https://www.worldcubeassociation.org/api/v0/persons/" + id;
@@ -300,13 +306,17 @@ public class Settings extends Fragment {
                 client.newCall(request).enqueue(new Callback() {
                     @Override
                     public void onFailure(@NonNull Call call, @NonNull IOException e) {
-                        requireActivity().runOnUiThread(() ->
-                                Toast.makeText(getContext(), "Invalid WCA ID", Toast.LENGTH_SHORT).show()
-                        );
+                        requireActivity().runOnUiThread(() -> {
+                                Toast.makeText(getContext(), "No Connection", Toast.LENGTH_SHORT).show();
+                                disableNavi.enableNavigationButton(navigation);
+                                loading.setVisibility(View.INVISIBLE);
+                        });
                     }
 
                     @Override
                     public void onResponse(@NonNull Call call, @NonNull Response response) throws IOException {
+                        BottomNavigationView navigation = requireActivity().findViewById(R.id.bottomNavigationView);
+                        TimerFrag enableNavi = new TimerFrag();
                         if (response.isSuccessful()) {
                             String responseData = response.body().string();
                             requireActivity().runOnUiThread(() -> {
@@ -324,18 +334,22 @@ public class Settings extends Fragment {
                                     editWcaId.setEnabled(false);
                                     editWcaId.setText(id.toUpperCase());
                                     editWcaId.setTypeface(null, Typeface.BOLD);
-                                    BottomNavigationView navigation = requireActivity().findViewById(R.id.bottomNavigationView);
-                                    TimerFrag enableNavi = new TimerFrag();
                                     enableNavi.enableNavigationButton(navigation);
+                                    loading.setVisibility(View.INVISIBLE);
                                 } catch (JSONException e) {
-
+                                    Toast.makeText(getContext(), "Inactive Competitor", Toast.LENGTH_LONG).show();
+                                    enableNavi.enableNavigationButton(navigation);
+                                    loading.setVisibility(View.INVISIBLE);
                                 }
 
                             });
                         } else {
                             requireActivity().runOnUiThread(() -> {
                                 Toast.makeText(getContext(), "Invalid WCA ID", Toast.LENGTH_SHORT).show();
+                                enableNavi.enableNavigationButton(navigation);
+                                loading.setVisibility(View.INVISIBLE);
                             });
+
                         }
 
                     }

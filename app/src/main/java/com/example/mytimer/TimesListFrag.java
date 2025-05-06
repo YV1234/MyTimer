@@ -296,9 +296,15 @@ public class TimesListFrag extends Fragment {
         client.newCall(request).enqueue(new Callback() {
             @Override
             public void onFailure(@NonNull Call call, @NonNull IOException e) {
-                requireActivity().runOnUiThread(() ->
-                        Toast.makeText(getContext(), "Invalid WCA ID", Toast.LENGTH_SHORT).show()
-                );
+                requireActivity().runOnUiThread(() -> {
+                    Toast.makeText(getContext(), "Couldn't retrieve records", Toast.LENGTH_SHORT).show();
+                    dialogPbs.show();
+
+                    BottomNavigationView navigation = requireActivity().findViewById(R.id.bottomNavigationView);
+                    TimerFrag enableNavi = new TimerFrag();
+                    enableNavi.enableNavigationButton(navigation);
+                    loading.setVisibility(View.INVISIBLE);
+                });
             }
 
             @SuppressLint("SetTextI18n")
@@ -335,7 +341,6 @@ public class TimesListFrag extends Fragment {
                                 prs[1] = averagePr;
                              }
                         } catch (JSONException e) {
-
                         }
 
                         SharedViewModel viewModel = new ViewModelProvider(requireActivity()).get(SharedViewModel.class);
@@ -366,9 +371,15 @@ public class TimesListFrag extends Fragment {
         client.newCall(request).enqueue(new Callback() {
             @Override
             public void onFailure(@NonNull Call call, @NonNull IOException e) {
-                requireActivity().runOnUiThread(() ->
-                        Toast.makeText(getContext(), "Couldn't retrieve records", Toast.LENGTH_SHORT).show()
-                );
+                requireActivity().runOnUiThread(() -> {
+                    Toast.makeText(getContext(), "Couldn't retrieve records", Toast.LENGTH_SHORT).show();
+                    dialogPbs.show();
+
+                    BottomNavigationView navigation = requireActivity().findViewById(R.id.bottomNavigationView);
+                    TimerFrag enableNavi = new TimerFrag();
+                    enableNavi.enableNavigationButton(navigation);
+                    loading.setVisibility(View.INVISIBLE);
+                });
             }
 
             @SuppressLint("SetTextI18n")
