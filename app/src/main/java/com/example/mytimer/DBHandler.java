@@ -328,6 +328,99 @@ public class DBHandler extends SQLiteOpenHelper {
         db.close();
     }
 
+    @SuppressLint({"Range", "DefaultLocale"})
+    public String getPbAvgOfNum(boolean mean, int averageOf) {
+
+        int num = getSolvesCount();
+        if (num < averageOf) return "DNF";
+
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = db.rawQuery("SELECT * FROM solves ORDER BY id DESC LIMIT " + num, null);
+        float smallestAvg = Float.MAX_VALUE;
+
+        if (!cursor.moveToFirst()) {
+            cursor.close();
+            db.close();
+            return "DNF";
+        }
+
+        String result;
+        int dnf;
+        String minutes, seconds, millie, pureResult;
+        int amtOfSeconds;
+        int j;
+        float average;
+        String[] times = new String[averageOf];
+
+        for (int i = 0; i <= num - averageOf; i++) {
+            boolean valid = true;
+
+            for (int count = 0; count < averageOf; count++) {
+                if (!cursor.moveToPosition(i + count)) {
+                    valid = false;
+                    break;
+                }
+
+                result = cursor.getString(cursor.getColumnIndex(TIME_COL));
+                dnf = Integer.parseInt(cursor.getString(cursor.getColumnIndex(DNF_COL)));
+
+                if (dnf == 1 || result == null || !result.contains(".")) {
+                    times[count] = "DNF";
+                    continue;
+                }
+
+                minutes = "";
+                seconds = "";
+                millie = "";
+                j = 0;
+
+                if (result.contains(":")) {
+                    while (result.charAt(j) != ':') {
+                        minutes += result.charAt(j++);
+                    }
+                    j++;
+                }
+
+                while (j < result.length() && result.charAt(j) != '.') {
+                    seconds += result.charAt(j++);
+                }
+                j++;
+
+                while (j < result.length()) {
+                    millie += result.charAt(j++);
+                }
+
+                if (minutes.isEmpty()) minutes = "0";
+                if (seconds.isEmpty()) seconds = "0";
+                while (millie.length() < 3) millie += "0"; // pad to 3 digits
+
+                try {
+                    amtOfSeconds = Integer.parseInt(minutes) * 60 + Integer.parseInt(seconds);
+                    pureResult = amtOfSeconds + "." + millie;
+                    times[count] = pureResult;
+                } catch (NumberFormatException e) {
+                    valid = false;
+                    break;
+                }
+            }
+
+            if (!valid) continue;
+
+            average = calcAvgOfNum(times, mean, false);
+
+            if (average != -1 && average < smallestAvg) {
+                smallestAvg = average;
+            }
+        }
+
+        cursor.close();
+        db.close();
+
+        if (smallestAvg == Float.MAX_VALUE) return "DNF";
+        if (smallestAvg > 60) return fixTime(smallestAvg);
+        return String.format("%.2f", smallestAvg);
+    }
+
 
 
     @SuppressLint({"Range", "DefaultLocale"})

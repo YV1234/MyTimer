@@ -46,6 +46,7 @@
                     android:textStyle="bold" />
 
                 <TextView
+                    android:id="@+id/pbsText"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="• Single: 0.21s\n• Average of 5: 0.52s\n• Mean of 3: 0.35s\n• Average of 12: 0.63s\n• Average of 50: 0.72s\n• Average of 100: 0.90s" />

@@ -202,6 +202,7 @@ public class TimesListFrag extends Fragment {
 
 
         pbs.setOnClickListener(new View.OnClickListener() {
+            @SuppressLint("SetTextI18n")
             @Override
             public void onClick(View v) {
                 if(loading.getVisibility() == View.VISIBLE) {
@@ -216,6 +217,7 @@ public class TimesListFrag extends Fragment {
                 String id;
                 TextView idTitle = pbs.findViewById(R.id.usernameTitle);
                 TextView prsText = pbs.findViewById(R.id.prsText);
+                TextView pbsText = pbs.findViewById(R.id.pbsText);
                 TextView recordsText = pbs.findViewById(R.id.recordsText);
                 AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
                 builder.setView(pbs);
@@ -224,6 +226,12 @@ public class TimesListFrag extends Fragment {
                 Objects.requireNonNull(dialogPbs.getWindow()).setBackgroundDrawableResource(android.R.color.transparent);
                 dialogPbs.getWindow().getDecorView().clearFocus();
 
+                pbsText.setText("• Single: " + db.getBestTime() +
+                        "\n• Average of 5: " + db.getPbAvgOfNum(false,5) +
+                        "\n• Mean of 3: " + db.getPbAvgOfNum(true,3) +
+                        "\n• Average of 12: " + db.getPbAvgOfNum(false, 12) +
+                        "\n• Average of 50: " + db.getPbAvgOfNum(false,50) +
+                        "\n• Average of 100: " + db.getPbAvgOfNum(false,100));
                 if(viewModel.getCurrentPrs().getValue() == null || !viewModel.getLastWcaId().getValue().equals(prefs.getString("wcaId", ""))) {
                     disableNavi.disableNavigationButton(navigation);
                     loading.setVisibility(View.VISIBLE);
@@ -339,8 +347,14 @@ public class TimesListFrag extends Fragment {
 
                                 prs[0] = String.valueOf(singleSec);
                                 prs[1] = averagePr;
+
+                                for(int i = 0 ; i < 2 ; i++) {
+                                    if(prs[i].charAt(prs[i].length()-2) == '.') {
+                                        prs[i] += "0";
+                                    }
+                                }
                              }
-                        } catch (JSONException e) {
+                    } catch (JSONException e) {
                         }
 
                         SharedViewModel viewModel = new ViewModelProvider(requireActivity()).get(SharedViewModel.class);
@@ -423,7 +437,11 @@ public class TimesListFrag extends Fragment {
 
                             for(int i = 0 ; i < 6 ; i++) {
                                 sRecords[i] = "N/A";
-                                if(records[i] != 0) sRecords[i] = String.valueOf(records[i]);
+                                if (records[i] != 0) sRecords[i] = String.valueOf(records[i]);
+
+                                if(sRecords[i].charAt(sRecords[i].length()-2) == '.') {
+                                    sRecords[i] += "0";
+                                }
                             }
 
                             SharedViewModel viewModel = new ViewModelProvider(requireActivity()).get(SharedViewModel.class);
