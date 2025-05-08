@@ -215,21 +215,74 @@ public class DBHandler extends SQLiteOpenHelper {
          return count;
     }
 
-    @SuppressLint("DefaultLocale")
+    @SuppressLint({"DefaultLocale", "Range"})
     public String getBestTime() {
         SQLiteDatabase db = this.getReadableDatabase();
-        Cursor cursor = db.rawQuery("SELECT MIN(CAST(time AS REAL)) FROM solves where dnf != ?", new String[]{"1"});
+        Cursor cursor = db.rawQuery("SELECT * FROM solves WHERE dnf = ?", new String[]{"0"});
+        String bestText = "DNF";
+        float best = Integer.MAX_VALUE;
+        float currentTime;
+        String result;
+        int where;
+        String minutes = "";
+        String rest = "";
 
-        String result = "DNF";
+        if(cursor.moveToFirst()) {
+            result = cursor.getString(cursor.getColumnIndex(TIME_COL));
+            bestText = result;
+            if(result.contains(":")) {
+                where = 0;
+            } else {
+                where = 1;
+                minutes = "0";
+            }
 
-        if (cursor.moveToFirst() && !cursor.isNull(0)) {
-            float best = cursor.getFloat(0);
-            result = String.format("%.2f", best);
+            for(int i = 0 ; i < result.length() ; i++) {
+                if(result.charAt(i) == ':') {
+                    where = i;
+                } else if (where == 0) {
+                    minutes += result.charAt(i);
+                } else {
+                    rest += result.charAt(i);
+                }
+            }
+
+            currentTime = (Integer.valueOf(minutes))*60 + Float.parseFloat(rest);
+            while (cursor.moveToNext()) {
+                minutes = "";
+                rest = "";
+                result = cursor.getString(cursor.getColumnIndex(TIME_COL));
+                if(result.contains(":")) {
+                    where = 0;
+                } else {
+                    where = 1;
+                    minutes = "0";
+                }
+                for(int i = 0 ; i < result.length() ; i++) {
+                    if(result.charAt(i) == ':') {
+                        where = i;
+                    } else if (where == 0) {
+                        minutes += result.charAt(i);
+                    } else {
+                        rest += result.charAt(i);
+                    }
+                }
+
+                currentTime = (Integer.valueOf(minutes))*60 + Float.parseFloat(rest);
+
+                if(currentTime<best) {
+                    best = currentTime;
+                    bestText = result;
+                }
+            }
+
+        }  else {
+            return "DNF";
         }
 
         cursor.close();
         db.close();
-        return result;
+        return bestText;
     }
 
     public void resetDb() {

@@ -57,8 +57,7 @@ public class MainActivity extends AppCompatActivity {
             editor.putBoolean("showLayout", true);
             editor.putBoolean("mode", true);
             editor.putBoolean("is_first_time", true);
-            editor.putBoolean("singleAlert", true);
-            editor.putBoolean("averageAlert", true);
+            editor.putBoolean("pbAlert", true);
             editor.putString("inspectAlert", "none");
             editor.putString("wcaId", "");
             editor.putString("country", "Israel");

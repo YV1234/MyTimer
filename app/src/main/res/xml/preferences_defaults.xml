@@ -20,13 +20,8 @@
         android:defaultValue="false" />
 
     <SwitchPreferenceCompat
-        android:key="singleAlert"
-        android:title="singleAlert"
-        android:defaultValue="true" />
-
-    <SwitchPreferenceCompat
-        android:key="averageAlert"
-        android:title="averageAlert"
+        android:key="pbAlert"
+        android:title="pbAlert"
         android:defaultValue="true" />
 
     <SeekBarPreference

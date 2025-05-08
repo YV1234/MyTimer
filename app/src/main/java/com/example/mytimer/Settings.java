@@ -48,15 +48,13 @@ import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
 
+@SuppressLint("UseSwitchCompatOrMaterialCode")
 public class Settings extends Fragment {
     @SuppressLint("UseSwitchCompatOrMaterialCode")
     private Switch inspectionTog;
     @SuppressLint("UseSwitchCompatOrMaterialCode")
     private Switch layoutTog;
-    @SuppressLint("UseSwitchCompatOrMaterialCode")
-    private Switch singleTog;
-    @SuppressLint("UseSwitchCompatOrMaterialCode")
-    private Switch averageTog;
+    private Switch pbAlert;
     private SeekBar sizeScram;
     private TextView sizeText;
     private View screen;
@@ -78,6 +76,7 @@ public class Settings extends Fragment {
         View view =  inflater.inflate(R.layout.settings, container, false);
         inspectionTog = view.findViewById(R.id.inspectionTog);
         layoutTog = view.findViewById(R.id.LayoutTog);
+        pbAlert = view.findViewById(R.id.pbAlert);
         sizeScram = view.findViewById(R.id.sizeBar);
         loading = view.findViewById(R.id.loadingSpinner2);
         modeButton = view.findViewById(R.id.modeButton);
@@ -127,6 +126,12 @@ public class Settings extends Fragment {
             layoutTog.setTrackTintList(ColorStateList.valueOf(Color.RED));
         }
 
+        if(!prefs.getBoolean("pbAlert", true)) {
+            pbAlert.setChecked(false);
+            pbAlert.setThumbTintList(ColorStateList.valueOf(Color.RED));
+            pbAlert.setTrackTintList(ColorStateList.valueOf(Color.RED));
+        }
+
         if(prefs.getBoolean("mode", true)) {
             modeButton.setChecked(true);
         }
@@ -169,6 +174,25 @@ public class Settings extends Fragment {
                     editor.putBoolean("showLayout", true);
                     layoutTog.setThumbTintList(ColorStateList.valueOf(Color.GREEN));
                     layoutTog.setTrackTintList(ColorStateList.valueOf(Color.GREEN));
+                }
+
+                editor.apply();
+            }
+        });
+
+
+        pbAlert.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                @SuppressLint("CommitPrefEdits") SharedPreferences.Editor editor = prefs.edit();
+                if(!isChecked) {
+                    editor.putBoolean("pbAlert", false);
+                    pbAlert.setThumbTintList(ColorStateList.valueOf(Color.RED));
+                    pbAlert.setTrackTintList(ColorStateList.valueOf(Color.RED));
+                } else {
+                    editor.putBoolean("pbAlert", true);
+                    pbAlert.setThumbTintList(ColorStateList.valueOf(Color.GREEN));
+                    pbAlert.setTrackTintList(ColorStateList.valueOf(Color.GREEN));
                 }
 
                 editor.apply();
