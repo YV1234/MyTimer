@@ -1,10 +1,13 @@
 package com.example.mytimer;
 
+import static android.content.Context.MODE_PRIVATE;
+
 import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.ContextWrapper;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.media.ImageReader;
@@ -16,6 +19,7 @@ import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.AdapterView;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
@@ -25,6 +29,7 @@ import android.widget.ImageView;
 import android.widget.PopupMenu;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
+import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -33,6 +38,7 @@ import androidx.annotation.RequiresApi;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.ViewModelStoreOwner;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.lang.reflect.Field;
@@ -48,16 +54,19 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
     private List<Solve> selectedSolves = new ArrayList<>();
     private Context context;
     private EditText searchBar;
+    private Spinner session;
     private FrameLayout frameDelete;
     private ImageButton abortDelete;
     private TextView howMany;
     private ImageButton deleteAll;
-    public TimeAdapter(List<Solve> solves, Context context, EditText searchBar, FrameLayout frameDelete) {
+    public TimeAdapter(List<Solve> solves, Context context, EditText searchBar, FrameLayout frameDelete
+    , Spinner session) {
         this.solves = solves;
         this.context = context;
         this.searchBar = searchBar;
         this.backupSolves = new ArrayList<>(solves);
         this.frameDelete = frameDelete;
+        this.session = session;
 
         abortDelete = frameDelete.findViewById(R.id.abortDelete);
         deleteAll = frameDelete.findViewById(R.id.deleteAll);
@@ -114,8 +123,6 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
                 }
                 notifyDataSetChanged();
             }
-
-
             @SuppressLint("NotifyDataSetChanged")
             @Override
             public void afterTextChanged(Editable s) {

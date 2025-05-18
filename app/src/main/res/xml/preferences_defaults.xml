@@ -1,4 +1,9 @@
 <preferences xmlns:android="http://schemas.android.com/apk/res/android">
+    <TextPrefrence
+        android:key="session"
+        android:title="Session"
+        android:defaultValue="Normal"/>
+
     <SwitchPreferenceCompat
         android:key="inspection"
         android:title="inspect"

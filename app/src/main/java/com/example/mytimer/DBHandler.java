@@ -1,13 +1,17 @@
 package com.example.mytimer;
 
+import static android.content.Context.MODE_PRIVATE;
+
 import android.annotation.SuppressLint;
 import android.content.ContentValues;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.Spinner;
 
 import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.ViewModelStoreOwner;
@@ -30,7 +34,7 @@ public class DBHandler extends SQLiteOpenHelper {
     private static final String ID_COL = "id";
     private static final String DATE_COL = "date";
     private static final String COMMENT_COL = "comment";
-
+    private static final String SESSION_COL = "session";
     // below variable is for our course name column
     private static final String SCR_COL = "scramble";
 
@@ -43,8 +47,10 @@ public class DBHandler extends SQLiteOpenHelper {
     // creating a constructor for our database handler.
     private float biggest;
     private float smallest;
+    private Context contextS;
     public DBHandler(Context context) {
         super(context, DB_NAME, null, DB_VERSION);
+        this.contextS = context;
     }
 
     // below method is for creating a database by running a sqlite query
@@ -60,6 +66,7 @@ public class DBHandler extends SQLiteOpenHelper {
                 + TIME_COL + " TEXT, "
                 + DNF_COL + " INTEGER, "
                 + PLUS2_COL + " INTEGER, "
+                + SESSION_COL + " TEXT, "
                 + COMMENT_COL + " TEXT DEFAULT '', "
                 + DATE_COL + " TEXT DEFAULT (datetime('now','localtime'))) ";
 
@@ -69,18 +76,17 @@ public class DBHandler extends SQLiteOpenHelper {
     }
 
     // this method is use to add new course to our sqlite database.
-    public void addSolve(String scramble, String time, Boolean isDnf, Boolean isPlus) {
+    public void addSolve(String scramble, String time, Boolean isDnf, Boolean isPlus, Context context) {
         int dnf;
         int plus;
-
-        // on below line we are creating a variable for 
-        // our sqlite database and calling writable method 
-        // as we are writing data in our database.
+        SharedPreferences prefs = context.getSharedPreferences("app_preferences", MODE_PRIVATE);
         SQLiteDatabase db = this.getWritableDatabase();
 
-        // on below line we are creating a 
-        // variable for content values.
+
         ContentValues values = new ContentValues();
+
+        String session = prefs.getString("session", "Normal");
+
         if(isDnf){
             dnf = 1;
         } else {
@@ -98,6 +104,7 @@ public class DBHandler extends SQLiteOpenHelper {
         values.put(TIME_COL, time);
         values.put(DNF_COL, dnf);
         values.put(PLUS2_COL, plus);
+        values.put(SESSION_COL, session);
 
         // after adding all values we are passing
         // content values to our table.
@@ -198,8 +205,10 @@ public class DBHandler extends SQLiteOpenHelper {
     }
 
     public int getSolvesCount() {
+        SharedPreferences prefs = contextS.getSharedPreferences("app_preferences", MODE_PRIVATE);
         SQLiteDatabase db = this.getReadableDatabase();
-        Cursor cursor = db.rawQuery("SELECT * FROM solves", null);
+        Cursor cursor = db.rawQuery("SELECT * FROM solves WHERE session = ?", new String[]{prefs.getString("session", "Normal")});
+//        Cursor cursor = db.rawQuery("SELECT * FROM solves", null);
         int count = 1;
 
         if(!cursor.moveToFirst()) {
@@ -217,8 +226,9 @@ public class DBHandler extends SQLiteOpenHelper {
 
     @SuppressLint({"DefaultLocale", "Range"})
     public String getBestTime() {
+        SharedPreferences prefs = contextS.getSharedPreferences("app_preferences", MODE_PRIVATE);
         SQLiteDatabase db = this.getReadableDatabase();
-        Cursor cursor = db.rawQuery("SELECT * FROM solves WHERE dnf = ?", new String[]{"0"});
+        Cursor cursor = db.rawQuery("SELECT * FROM solves WHERE dnf = ? AND session = ?", new String[]{"0", prefs.getString("session", "Normal")});
         String bestText = "DNF";
         float best = Integer.MAX_VALUE;
         float currentTime;
@@ -322,9 +332,9 @@ public class DBHandler extends SQLiteOpenHelper {
     }
 
     @SuppressLint("Range")
-    public TimeAdapter resetRecycleView(Context context, EditText searchBar, FrameLayout frameDelete) {
+    public TimeAdapter resetRecycleView(Context context, EditText searchBar, FrameLayout frameDelete, Spinner session) {
         ArrayList solvesList = new ArrayList<>();
-        TimeAdapter timeAdapter = new TimeAdapter(solvesList, context, searchBar, frameDelete);
+        TimeAdapter timeAdapter = new TimeAdapter(solvesList, context, searchBar, frameDelete, session);
         String result;
         String date;
         String hour;
@@ -335,7 +345,8 @@ public class DBHandler extends SQLiteOpenHelper {
         int plus;
         int id;
         SQLiteDatabase db = this.getReadableDatabase();
-        Cursor cursor = db.rawQuery("SELECT * FROM solves", null);
+        SharedPreferences prefs = context.getSharedPreferences("app_preferences", MODE_PRIVATE);
+        Cursor cursor = db.rawQuery("SELECT * FROM solves WHERE session = ?", new String[]{prefs.getString("session", "Normal")});
 
         if(cursor.moveToFirst()) {
             result = cursor.getString(cursor.getColumnIndex(TIME_COL));
@@ -386,10 +397,12 @@ public class DBHandler extends SQLiteOpenHelper {
 
         int num = getSolvesCount();
         if (num < averageOf) return "DNF";
-
+        SharedPreferences prefs = contextS.getSharedPreferences("app_preferences", MODE_PRIVATE);
         SQLiteDatabase db = this.getReadableDatabase();
-        Cursor cursor = db.rawQuery("SELECT * FROM solves ORDER BY id DESC LIMIT " + num, null);
-        float smallestAvg = Float.MAX_VALUE;
+        Cursor cursor = db.rawQuery(
+                "SELECT * FROM solves WHERE session = ? ORDER BY id DESC LIMIT ?",
+                new String[]{prefs.getString("session", "Normal"),String.valueOf(num)}
+        );        float smallestAvg = Float.MAX_VALUE;
 
         if (!cursor.moveToFirst()) {
             cursor.close();
@@ -479,6 +492,7 @@ public class DBHandler extends SQLiteOpenHelper {
     @SuppressLint({"Range", "DefaultLocale"})
     public String getAverageOfNum(int num, boolean mean) {
         boolean allSolves = false;
+        SharedPreferences prefs = contextS.getSharedPreferences("app_preferences", MODE_PRIVATE);
 
         if(num == -1) {
             num = getSolvesCount();
@@ -486,7 +500,7 @@ public class DBHandler extends SQLiteOpenHelper {
         }
 
         SQLiteDatabase db = this.getReadableDatabase();
-        Cursor cursor = db.rawQuery("SELECT * FROM solves ORDER BY id DESC LIMIT " + num, null);
+        Cursor cursor = db.rawQuery("SELECT * FROM solves WHERE session = ? ORDER BY id DESC LIMIT " + num, new String[]{prefs.getString("session", "Normal")});
         String result;
         int dnf;
         int plus;
@@ -587,11 +601,13 @@ public class DBHandler extends SQLiteOpenHelper {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
         Cursor cursor;
+        SharedPreferences prefs = contextS.getSharedPreferences("app_preferences", MODE_PRIVATE);
 
         if(specific) {
             cursor = db.rawQuery("SELECT * FROM solves WHERE id = ? LIMIT 1 ", new String[]{String.valueOf(solId)});
         } else {
-            cursor = db.rawQuery("SELECT * FROM solves ORDER BY id DESC LIMIT 1 ", null);
+            cursor = db.rawQuery("SELECT * FROM solves WHERE session = ? ORDER BY id DESC LIMIT 1 ",
+                    new String[]{prefs.getString("session", "Normal")});
         }
 
         String cpySingle = "Generated By YV Timer\nsingle: ";
@@ -627,10 +643,12 @@ public class DBHandler extends SQLiteOpenHelper {
 
     @SuppressLint("Range")
     public String cpyAverageOfNum(int num, boolean scrambles) {
+        SharedPreferences prefs = contextS.getSharedPreferences("app_preferences", MODE_PRIVATE);
         String average = getAverageOfNum(num, false);
         String cpyAverage = "Generated By YV Timer\nAverage of " + num + ": " + average + "\n\nTime List:\n";
         SQLiteDatabase db = this.getReadableDatabase();
-        Cursor cursor = db.rawQuery("SELECT * FROM solves ORDER BY id DESC LIMIT " + num, null);
+        Cursor cursor = db.rawQuery("SELECT * FROM solves WHERE session = ? ORDER BY id DESC LIMIT " + num,
+                new String[]{prefs.getString("session", "Normal")});
         String solve;
         String scramble;
         int dnf;

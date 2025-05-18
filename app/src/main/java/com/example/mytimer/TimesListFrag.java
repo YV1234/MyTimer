@@ -15,12 +15,15 @@ import android.os.Handler;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ProgressBar;
 import android.widget.RadioGroup;
+import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -53,6 +56,7 @@ public class TimesListFrag extends Fragment {
     private TimeAdapter timeAdapter;
     private RecyclerView timeRecyclerView;
     private ProgressBar loading;
+    private Spinner spinner;
     private View screen;
 
     public TimesListFrag(){
@@ -67,15 +71,35 @@ public class TimesListFrag extends Fragment {
         pbs = view.findViewById(R.id.pbs);
         searchBar = view.findViewById(R.id.searchBar);
         FrameLayout frameDelete = view.findViewById(R.id.frameDelete);
+        spinner = view.findViewById(R.id.session);
         DBHandler db = new DBHandler(getContext());
         SharedPreferences prefs = getActivity().getSharedPreferences("app_preferences", MODE_PRIVATE);
         loading = view.findViewById(R.id.loadingSpinner);
-        timeAdapter = db.resetRecycleView(getContext(), searchBar, frameDelete);
+
+        ArrayList<String> items = new ArrayList<>();
+        items.add("Normal");
+        items.add("I");
+        items.add("am");
+        items.add("Steve");
+        items.add("Add Session");
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(getActivity(), R.layout.spinner_session, items);
+        adapter.setDropDownViewResource(R.layout.spinner_session);
+        spinner.setAdapter(adapter);
+        timeAdapter = db.resetRecycleView(getContext(), searchBar, frameDelete, spinner);
         screen = view.findViewById(R.id.screenListTimes);
         timeRecyclerView = view.findViewById(R.id.recyclerView);
         timeRecyclerView.setLayoutManager(new GridLayoutManager(requireContext(), 3));
         timeRecyclerView.setAdapter(timeAdapter);
         timeRecyclerView.setItemAnimator(null);
+
+
+        String currentOpt = prefs.getString("session", "Normal");
+
+        for(int i = 0 ; i<items.size() ; i++) {
+            if(currentOpt.equals(items.get(i))) {
+                spinner.setSelection(i);
+            }
+        }
 
 //        cpySingle.setOnClickListener(new View.OnClickListener() {
 //            @SuppressLint("SetTextI18n")
@@ -101,6 +125,38 @@ public class TimesListFrag extends Fragment {
 //                }, 600);
 //            }
 //        });
+
+
+        spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                SharedPreferences prefs = getContext().getSharedPreferences("app_preferences", MODE_PRIVATE);
+                SharedPreferences.Editor editor = prefs.edit();
+                String selectedItem = parent.getItemAtPosition(position).toString();
+
+                if(selectedItem.equals("Add Session")) {
+                    String currentOpt = prefs.getString("session", "Normal");
+
+                    for(int i = 0 ; i<items.size() ; i++) {
+                        if(currentOpt.equals(items.get(i))) {
+                            spinner.setSelection(i);
+                        }
+                    }
+                    return;
+                }
+                editor.putString("session", selectedItem);
+                editor.apply();
+
+                timeAdapter = db.resetRecycleView(getContext(), searchBar, frameDelete, spinner);
+                timeRecyclerView.setAdapter(timeAdapter);
+                timeRecyclerView.setItemAnimator(null);
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+
+            }
+        });
 
         shareButton.setOnClickListener(new View.OnClickListener() {
             @Override
