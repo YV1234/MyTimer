@@ -21,6 +21,7 @@ import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.ImageButton;
 import android.widget.ProgressBar;
 import android.widget.RadioGroup;
 import android.widget.Spinner;
@@ -57,6 +58,7 @@ public class TimesListFrag extends Fragment {
     private RecyclerView timeRecyclerView;
     private ProgressBar loading;
     private Spinner spinner;
+    private ImageButton more;
     private View screen;
 
     public TimesListFrag(){
@@ -72,20 +74,18 @@ public class TimesListFrag extends Fragment {
         searchBar = view.findViewById(R.id.searchBar);
         FrameLayout frameDelete = view.findViewById(R.id.frameDelete);
         spinner = view.findViewById(R.id.session);
+        more = view.findViewById(R.id.moreO);
         DBHandler db = new DBHandler(getContext());
         SharedPreferences prefs = getActivity().getSharedPreferences("app_preferences", MODE_PRIVATE);
         loading = view.findViewById(R.id.loadingSpinner);
 
         ArrayList<String> items = new ArrayList<>();
         items.add("Normal");
-        items.add("I");
-        items.add("am");
-        items.add("Steve");
         items.add("Add Session");
         ArrayAdapter<String> adapter = new ArrayAdapter<>(getActivity(), R.layout.spinner_session, items);
         adapter.setDropDownViewResource(R.layout.spinner_session);
         spinner.setAdapter(adapter);
-        timeAdapter = db.resetRecycleView(getContext(), searchBar, frameDelete, spinner);
+        timeAdapter = db.resetRecycleView(getContext(), searchBar, frameDelete, more);
         screen = view.findViewById(R.id.screenListTimes);
         timeRecyclerView = view.findViewById(R.id.recyclerView);
         timeRecyclerView.setLayoutManager(new GridLayoutManager(requireContext(), 3));
@@ -140,14 +140,49 @@ public class TimesListFrag extends Fragment {
                     for(int i = 0 ; i<items.size() ; i++) {
                         if(currentOpt.equals(items.get(i))) {
                             spinner.setSelection(i);
+//                            searchBar.setText(searchBar.getText());
                         }
                     }
+
+                    View sessionDia = inflater.inflate(R.layout.session_dia, null);
+                    AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
+                    builder.setView(sessionDia);
+                    AlertDialog dialogSession = builder.create();
+                    dialogSession.show();
+
+                    Objects.requireNonNull(dialogSession.getWindow()).setBackgroundDrawableResource(android.R.color.transparent);
+                    dialogSession.getWindow().getDecorView().clearFocus();
+
+                    Button confirm = dialogSession.findViewById(R.id.doneSession);
+                    Button cancel = dialogSession.findViewById(R.id.cancelSession);
+                    EditText bar = dialogSession.findViewById(R.id.sessionEdit);
+
+
+
+                    cancel.setOnClickListener(new View.OnClickListener() {
+                        @Override
+                        public void onClick(View v) {
+                            dialogSession.dismiss();
+                        }
+                    });
+
+
+                    confirm.setOnClickListener(new View.OnClickListener() {
+                        @Override
+                        public void onClick(View v) {
+                            items.remove(items.size()-1);
+                            items.add(bar.getText().toString());
+                            items.add("Add Session");
+                            dialogSession.dismiss();
+                        }
+                    });
+
                     return;
                 }
                 editor.putString("session", selectedItem);
                 editor.apply();
 
-                timeAdapter = db.resetRecycleView(getContext(), searchBar, frameDelete, spinner);
+                timeAdapter = db.resetRecycleView(getContext(), searchBar, frameDelete, more);
                 timeRecyclerView.setAdapter(timeAdapter);
                 timeRecyclerView.setItemAnimator(null);
             }

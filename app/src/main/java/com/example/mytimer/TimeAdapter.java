@@ -54,19 +54,19 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
     private List<Solve> selectedSolves = new ArrayList<>();
     private Context context;
     private EditText searchBar;
-    private Spinner session;
+    private ImageButton moreO;
     private FrameLayout frameDelete;
     private ImageButton abortDelete;
     private TextView howMany;
     private ImageButton deleteAll;
     public TimeAdapter(List<Solve> solves, Context context, EditText searchBar, FrameLayout frameDelete
-    , Spinner session) {
+    , ImageButton moreO) {
         this.solves = solves;
         this.context = context;
         this.searchBar = searchBar;
         this.backupSolves = new ArrayList<>(solves);
         this.frameDelete = frameDelete;
-        this.session = session;
+        this.moreO = moreO;
 
         abortDelete = frameDelete.findViewById(R.id.abortDelete);
         deleteAll = frameDelete.findViewById(R.id.deleteAll);
@@ -126,6 +126,21 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
             @SuppressLint("NotifyDataSetChanged")
             @Override
             public void afterTextChanged(Editable s) {
+
+            }
+        });
+
+        moreO.setOnClickListener(new View.OnClickListener() {
+            @SuppressLint("NewApi")
+            @Override
+            public void onClick(View v) {
+                PopupMenu popup = new PopupMenu(context, moreO);
+                popup.getMenuInflater().inflate(R.menu.popup_more, popup.getMenu());
+
+
+
+                popup.setForceShowIcon(true);
+                popup.show();
             }
         });
     }

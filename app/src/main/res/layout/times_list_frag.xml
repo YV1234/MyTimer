@@ -148,13 +148,14 @@
     </FrameLayout>
 
     <ImageButton
-        android:id="@+id/imageButton"
-        android:layout_width="wrap_content"
+        android:id="@+id/moreO"
+        android:layout_width="30dp"
         android:layout_height="wrap_content"
+        android:layout_marginEnd="17dp"
         android:background="@color/gray"
         app:layout_constraintBottom_toBottomOf="@+id/searchBar"
         app:layout_constraintEnd_toEndOf="@+id/searchBar"
-        app:layout_constraintHorizontal_bias="0.955"
+        app:layout_constraintHorizontal_bias="1"
         app:layout_constraintStart_toStartOf="@+id/searchBar"
         app:layout_constraintTop_toTopOf="@+id/searchBar"
         app:layout_constraintVertical_bias="0.5"
