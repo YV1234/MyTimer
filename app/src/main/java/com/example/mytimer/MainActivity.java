@@ -4,6 +4,7 @@ import android.content.SharedPreferences;
 import android.content.res.Resources;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
+import android.util.ArraySet;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -22,7 +23,9 @@ import androidx.lifecycle.ViewModelStoreOwner;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Set;
 
 public class MainActivity extends AppCompatActivity {
     private Fragment currentFragment;
@@ -60,6 +63,8 @@ public class MainActivity extends AppCompatActivity {
             editor.putBoolean("pbAlert", true);
             editor.putString("inspectAlert", "none");
             editor.putString("wcaId", "");
+            editor.putString("session", "Normal");
+            editor.putString("sessions", "Normal|");
             editor.putString("country", "Israel");
             editor.putString("conti", "_Europe");
             editor.apply();

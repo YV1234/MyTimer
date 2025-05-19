@@ -58,4 +58,9 @@
         android:title="continent"
         android:defaultValue="_Europe"/>
 
+    <SessionsPrefrence
+        android:key="sessions"
+        android:title="Sessions"
+        android:defaultValue="Normal|"/>
+
 </preferences>

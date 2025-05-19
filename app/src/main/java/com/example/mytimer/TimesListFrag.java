@@ -80,7 +80,18 @@ public class TimesListFrag extends Fragment {
         loading = view.findViewById(R.id.loadingSpinner);
 
         ArrayList<String> items = new ArrayList<>();
-        items.add("Normal");
+        String sessions = prefs.getString("sessions", "|Normal|");
+        String curSession = "";
+
+        for(int i = 0 ; i < sessions.length() ; i++) {
+            if(sessions.charAt(i) == '|') {
+                items.add(curSession);
+                curSession = "";
+                continue;
+            }
+            curSession += sessions.charAt(i);
+        }
+
         items.add("Add Session");
         ArrayAdapter<String> adapter = new ArrayAdapter<>(getActivity(), R.layout.spinner_session, items);
         adapter.setDropDownViewResource(R.layout.spinner_session);
@@ -170,9 +181,18 @@ public class TimesListFrag extends Fragment {
                     confirm.setOnClickListener(new View.OnClickListener() {
                         @Override
                         public void onClick(View v) {
+                            if(bar.getText().toString().contains("|") || items.contains(bar.getText().toString())) {
+                                return;
+                            }
                             items.remove(items.size()-1);
                             items.add(bar.getText().toString());
                             items.add("Add Session");
+                            String sessions = prefs.getString("sessions", "Normal|");
+                            sessions += bar.getText().toString() + "|";
+                            SharedPreferences.Editor editor = prefs.edit();
+                            editor.putString("session", bar.getText().toString());
+                            editor.putString("sessions", sessions);
+                            spinner.setSelection(items.size()-2);
                             dialogSession.dismiss();
                         }
                     });
