@@ -80,7 +80,7 @@ public class TimesListFrag extends Fragment {
         loading = view.findViewById(R.id.loadingSpinner);
 
         ArrayList<String> items = new ArrayList<>();
-        String sessions = prefs.getString("sessions", "|Normal|");
+        String sessions = prefs.getString("sessions", "Normal|");
         String curSession = "";
 
         for(int i = 0 ; i < sessions.length() ; i++) {
@@ -192,6 +192,7 @@ public class TimesListFrag extends Fragment {
                             SharedPreferences.Editor editor = prefs.edit();
                             editor.putString("session", bar.getText().toString());
                             editor.putString("sessions", sessions);
+                            editor.apply();
                             spinner.setSelection(items.size()-2);
                             dialogSession.dismiss();
                         }
