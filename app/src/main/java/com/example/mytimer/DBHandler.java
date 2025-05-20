@@ -296,9 +296,9 @@ public class DBHandler extends SQLiteOpenHelper {
         return bestText;
     }
 
-    public void resetDb() {
+    public void resetDb(String[] session) {
         SQLiteDatabase db = this.getWritableDatabase();
-        db.execSQL("DELETE FROM solves");
+        db.execSQL("DELETE FROM solves WHERE session = ?", session);
         db.close();
     }
 

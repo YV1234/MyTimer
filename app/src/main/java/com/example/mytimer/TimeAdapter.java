@@ -3,6 +3,7 @@ package com.example.mytimer;
 import static android.content.Context.MODE_PRIVATE;
 
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.ContextWrapper;
@@ -38,7 +39,9 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
+import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.ViewModelStoreOwner;
 import androidx.recyclerview.widget.GridLayoutManager;
@@ -143,6 +146,7 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
 
 
                 popup.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
+                    @SuppressLint({"SetTextI18n", "NotifyDataSetChanged"})
                     @Override
                     public boolean onMenuItemClick(MenuItem item) {
                         if(item.getItemId() == R.id.removeSItem) {
@@ -183,7 +187,8 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
                                         SharedPreferences.Editor editor = prefs.edit();
                                         String sessions = prefs.getString("sessions", "Normal|");
                                         sessions = sessions.replace(bar.getText().toString() + "|", "");
-
+                                        DBHandler db = new DBHandler(context);
+                                        db.resetDb(new String[]{bar.getText().toString()});
                                         editor.putString("sessions", sessions);
                                         editor.putString("session", "Normal");
                                         editor.apply();
@@ -191,14 +196,30 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
                                 }
                             });
 
-                            dialogSession.setOnDismissListener(new DialogInterface.OnDismissListener() {
-                                @Override
-                                public void onDismiss(DialogInterface dialog) {
-                                    if(size != items.size()) {
-                                        session.setSelection(0);
+                            dialogSession.setOnDismissListener(dialog -> {
+                                if (size != items.size()) {
+                                    FragmentManager fm = ((AppCompatActivity) context).getSupportFragmentManager();
+                                    TimesListFrag fragment = (TimesListFrag) fm.findFragmentById(R.id.fragmentContainer); // use your actual container ID
+
+                                    if (fragment != null && fragment.getView() != null) {
+                                        fragment.setSele(0);
                                     }
                                 }
                             });
+
+                        } else {
+                            if(solves.size() == 0) return false;
+
+                            selectedSolves.clear();
+                            selectedSolves.addAll(solves);
+                            backupSolves.addAll(solves);
+                            notifyDataSetChanged();
+                            frameDelete.setVisibility(View.VISIBLE);
+                            if(selectedSolves.size() != 1) {
+                                howMany.setText(selectedSolves.size() + " solves selected");
+                            } else {
+                                howMany.setText("1 solve selected");
+                            }
 
                         }
 

@@ -103,7 +103,6 @@ public class TimesListFrag extends Fragment {
         timeRecyclerView.setAdapter(timeAdapter);
         timeRecyclerView.setItemAnimator(null);
 
-
         String currentOpt = prefs.getString("session", "Normal");
 
         for(int i = 0 ; i<items.size() ; i++) {
@@ -573,7 +572,14 @@ public class TimesListFrag extends Fragment {
                 }
             }
         });
-
-
     }
+
+
+    public void setSele(int pos) {
+        Spinner session = getView().findViewById(R.id.session);
+        if (session != null) {
+            session.setSelection(pos);
+        }
+    }
+
 }
