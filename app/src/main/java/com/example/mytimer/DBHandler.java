@@ -333,9 +333,9 @@ public class DBHandler extends SQLiteOpenHelper {
     }
 
     @SuppressLint("Range")
-    public TimeAdapter resetRecycleView(Context context, EditText searchBar, FrameLayout frameDelete, ImageButton more) {
+    public TimeAdapter resetRecycleView(Context context, EditText searchBar, FrameLayout frameDelete, ImageButton more, ArrayList<String> items) {
         ArrayList solvesList = new ArrayList<>();
-        TimeAdapter timeAdapter = new TimeAdapter(solvesList, context, searchBar, frameDelete, more);
+        TimeAdapter timeAdapter = new TimeAdapter(solvesList, context, searchBar, frameDelete, more, items);
         String result;
         String date;
         String hour;

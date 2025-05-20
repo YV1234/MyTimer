@@ -6,6 +6,7 @@ import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.ContextWrapper;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
@@ -19,7 +20,9 @@ import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Adapter;
 import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
@@ -43,6 +46,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.Timer;
@@ -60,7 +64,7 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
     private TextView howMany;
     private ImageButton deleteAll;
     public TimeAdapter(List<Solve> solves, Context context, EditText searchBar, FrameLayout frameDelete
-    , ImageButton moreO) {
+    , ImageButton moreO, ArrayList<String> items) {
         this.solves = solves;
         this.context = context;
         this.searchBar = searchBar;
@@ -138,6 +142,69 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
                 popup.getMenuInflater().inflate(R.menu.popup_more, popup.getMenu());
 
 
+                popup.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
+                    @Override
+                    public boolean onMenuItemClick(MenuItem item) {
+                        if(item.getItemId() == R.id.removeSItem) {
+                            LayoutInflater inflater = LayoutInflater.from(context);
+                            View timesList = inflater.inflate(R.layout.times_list_frag, null);
+                            View sessionDia = inflater.inflate(R.layout.session_dia, null);
+                            AlertDialog.Builder builder = new AlertDialog.Builder(context);
+                            builder.setView(sessionDia);
+                            AlertDialog dialogSession = builder.create();
+                            dialogSession.show();
+                            int size = items.size();
+                            Objects.requireNonNull(dialogSession.getWindow()).setBackgroundDrawableResource(android.R.color.transparent);
+                            dialogSession.getWindow().getDecorView().clearFocus();
+                            Spinner session = timesList.findViewById(R.id.session);
+                            Button confirm = dialogSession.findViewById(R.id.doneSession);
+                            Button cancel = dialogSession.findViewById(R.id.cancelSession);
+                            EditText bar = dialogSession.findViewById(R.id.sessionEdit);
+                            TextView title = dialogSession.findViewById(R.id.sessionTitle);
+                            title.setText("Remove Session");
+
+                            cancel.setOnClickListener(new View.OnClickListener() {
+                                @Override
+                                public void onClick(View v) {
+                                    dialogSession.dismiss();
+                                }
+                            });
+
+
+                            confirm.setOnClickListener(new View.OnClickListener() {
+                                @Override
+                                public void onClick(View v) {
+                                    SharedPreferences prefs = context.getSharedPreferences("app_preferences", MODE_PRIVATE);
+                                    if(items.contains(bar.getText().toString()) &&
+                                    !bar.getText().toString().equals("Normal") && !bar.getText().toString().equals("Add Session")) {
+                                        dialogSession.dismiss();
+                                        items.remove(bar.getText().toString());
+
+                                        SharedPreferences.Editor editor = prefs.edit();
+                                        String sessions = prefs.getString("sessions", "Normal|");
+                                        sessions = sessions.replace(bar.getText().toString() + "|", "");
+
+                                        editor.putString("sessions", sessions);
+                                        editor.putString("session", "Normal");
+                                        editor.apply();
+                                    }
+                                }
+                            });
+
+                            dialogSession.setOnDismissListener(new DialogInterface.OnDismissListener() {
+                                @Override
+                                public void onDismiss(DialogInterface dialog) {
+                                    if(size != items.size()) {
+                                        session.setSelection(0);
+                                    }
+                                }
+                            });
+
+                        }
+
+                        return false;
+                    }
+                });
 
                 popup.setForceShowIcon(true);
                 popup.show();

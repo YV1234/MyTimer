@@ -96,7 +96,7 @@ public class TimesListFrag extends Fragment {
         ArrayAdapter<String> adapter = new ArrayAdapter<>(getActivity(), R.layout.spinner_session, items);
         adapter.setDropDownViewResource(R.layout.spinner_session);
         spinner.setAdapter(adapter);
-        timeAdapter = db.resetRecycleView(getContext(), searchBar, frameDelete, more);
+        timeAdapter = db.resetRecycleView(getContext(), searchBar, frameDelete, more, items);
         screen = view.findViewById(R.id.screenListTimes);
         timeRecyclerView = view.findViewById(R.id.recyclerView);
         timeRecyclerView.setLayoutManager(new GridLayoutManager(requireContext(), 3));
@@ -160,7 +160,6 @@ public class TimesListFrag extends Fragment {
                     builder.setView(sessionDia);
                     AlertDialog dialogSession = builder.create();
                     dialogSession.show();
-
                     Objects.requireNonNull(dialogSession.getWindow()).setBackgroundDrawableResource(android.R.color.transparent);
                     dialogSession.getWindow().getDecorView().clearFocus();
 
@@ -203,7 +202,7 @@ public class TimesListFrag extends Fragment {
                 editor.putString("session", selectedItem);
                 editor.apply();
 
-                timeAdapter = db.resetRecycleView(getContext(), searchBar, frameDelete, more);
+                timeAdapter = db.resetRecycleView(getContext(), searchBar, frameDelete, more, items);
                 timeRecyclerView.setAdapter(timeAdapter);
                 timeRecyclerView.setItemAnimator(null);
             }
