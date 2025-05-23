@@ -5,6 +5,7 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.media.MediaPlayer;
 import android.os.Bundle;
 import android.os.Handler;
@@ -13,7 +14,12 @@ import android.os.Vibrator;
 import android.text.Editable;
 import android.text.InputFilter;
 import android.text.InputType;
+import android.text.SpannableString;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
 import android.text.TextWatcher;
+import android.text.style.StyleSpan;
+import android.text.style.UnderlineSpan;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
@@ -221,14 +227,59 @@ public class TimerFrag extends Fragment {
                     }, 100);
 
                     new Handler().postDelayed(() -> {
-                        averages.setText("Ao5: " + db.getAverageOfNum(5, false) + "\n" +
-                                "Ao12: " + db.getAverageOfNum(12, false) + "\n" +
-                                "Ao50: " + db.getAverageOfNum(50, false) + "\n" +
-                                "Ao100: " + db.getAverageOfNum(100, false));
+                        String ao5 = db.getAverageOfNum(5, false);
+                        String ao12 = db.getAverageOfNum(12, false);
+                        String ao50 = db.getAverageOfNum(50, false);
+                        String ao100 = db.getAverageOfNum(100, false);
+
                         stats.setText("Mean: " + db.getAverageOfNum(-1, true) + "\n" +
                                 "Mo3: " + db.getAverageOfNum(3, true) + "\n" +
                                 "Best: " + db.getBestTime() +"\n" +
                                 "Count: " + db.getSolvesCount());
+
+                        SpannableStringBuilder builder = new SpannableStringBuilder();
+
+                        wasPb(saveTime, db, 1);
+
+                        if (wasPb(ao5, db, 5)) {
+                            SpannableString s = new SpannableString("Ao5: " + ao5 + "\n");
+                            s.setSpan(new UnderlineSpan(), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                            s.setSpan(new StyleSpan(Typeface.BOLD), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                            builder.append(s);
+                        } else {
+                            builder.append("Ao5: " + ao5 + "\n");
+                        }
+
+                        if (wasPb(ao12, db, 12)) {
+                            SpannableString s = new SpannableString("Ao12: " + ao12 + "\n");
+                            s.setSpan(new UnderlineSpan(), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                            s.setSpan(new StyleSpan(Typeface.BOLD), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+
+                            builder.append(s);
+                        } else {
+                            builder.append("Ao12: " + ao12 + "\n");
+                        }
+
+                        if (wasPb(ao50, db, 50)) {
+                            SpannableString s = new SpannableString("Ao50: " + ao50 + "\n");
+                            s.setSpan(new UnderlineSpan(), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                            s.setSpan(new StyleSpan(Typeface.BOLD), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                            builder.append(s);
+                        } else {
+                            builder.append("Ao50: " + ao50 + "\n");
+                        }
+
+                        if (wasPb(ao100, db, 100)) {
+                            SpannableString s = new SpannableString("Ao100: " + ao100);
+                            s.setSpan(new UnderlineSpan(), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                            s.setSpan(new StyleSpan(Typeface.BOLD), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                            builder.append(s);
+                        } else {
+                            builder.append("Ao100: " + ao100);
+                        }
+
+                        averages.setText(builder);
+
                     }, 100);
 
                 }
@@ -462,30 +513,55 @@ public class TimerFrag extends Fragment {
                         String ao50 = db.getAverageOfNum(50, false);
                         String ao100 = db.getAverageOfNum(100, false);
 
-                        averages.setText("Ao5: " + ao5 + "\n" +
-                                "Ao12: " + ao12 + "\n" +
-                                "Ao50: " + ao50 + "\n" +
-                                "Ao100: " + ao100);
                         stats.setText("Mean: " + db.getAverageOfNum(-1, true) + "\n" +
                                 "Mo3: " + db.getAverageOfNum(3, true) + "\n" +
                                 "Best: " + db.getBestTime() +"\n" +
                                 "Count: " + db.getSolvesCount());
-                        boolean toAlert = prefs.getBoolean("pbAlert", true);
 
-                        if(toAlert) {
-                            wasPb(saveTime, db, 1);
+                        SpannableStringBuilder builder = new SpannableStringBuilder();
 
-                            if(!wasPb(ao5, db, 5)) {
-                                if(!wasPb(ao12, db, 12)) {
-                                    if(!wasPb(ao50, db, 50)) {
-                                        wasPb(ao100, db, 100);
-                                    }
-                                }
-                            }
+                        wasPb(saveTime, db, 1);
+
+                        if (wasPb(ao5, db, 5)) {
+                            SpannableString s = new SpannableString("Ao5: " + ao5 + "\n");
+                            s.setSpan(new UnderlineSpan(), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                            s.setSpan(new StyleSpan(Typeface.BOLD), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                            builder.append(s);
+                        } else {
+                            builder.append("Ao5: " + ao5 + "\n");
                         }
+
+                        if (wasPb(ao12, db, 12)) {
+                            SpannableString s = new SpannableString("Ao12: " + ao12 + "\n");
+                            s.setSpan(new UnderlineSpan(), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                            s.setSpan(new StyleSpan(Typeface.BOLD), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+
+                            builder.append(s);
+                        } else {
+                            builder.append("Ao12: " + ao12 + "\n");
+                        }
+
+                        if (wasPb(ao50, db, 50)) {
+                            SpannableString s = new SpannableString("Ao50: " + ao50 + "\n");
+                            s.setSpan(new UnderlineSpan(), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                            s.setSpan(new StyleSpan(Typeface.BOLD), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                            builder.append(s);
+                        } else {
+                            builder.append("Ao50: " + ao50 + "\n");
+                        }
+
+                        if (wasPb(ao100, db, 100)) {
+                            SpannableString s = new SpannableString("Ao100: " + ao100);
+                            s.setSpan(new UnderlineSpan(), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                            s.setSpan(new StyleSpan(Typeface.BOLD), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                            builder.append(s);
+                        } else {
+                            builder.append("Ao100: " + ao100);
+                        }
+
+                        averages.setText(builder);
+
                     }, 100);
-
-
 
                 }
 
@@ -581,14 +657,59 @@ public class TimerFrag extends Fragment {
                     }
                     db.updateSolveTime(1, 0, saveTime, 0);
                     new Handler().postDelayed(() -> {
-                        averages.setText("Ao5: " + db.getAverageOfNum(5, false) + "\n" +
-                                "Ao12: " + db.getAverageOfNum(12, false) + "\n" +
-                                "Ao50: " + db.getAverageOfNum(50, false) + "\n" +
-                                "Ao100: " + db.getAverageOfNum(100, false));
+                        String ao5 = db.getAverageOfNum(5, false);
+                        String ao12 = db.getAverageOfNum(12, false);
+                        String ao50 = db.getAverageOfNum(50, false);
+                        String ao100 = db.getAverageOfNum(100, false);
+
                         stats.setText("Mean: " + db.getAverageOfNum(-1, true) + "\n" +
                                 "Mo3: " + db.getAverageOfNum(3, true) + "\n" +
                                 "Best: " + db.getBestTime() +"\n" +
                                 "Count: " + db.getSolvesCount());
+
+                        SpannableStringBuilder builder = new SpannableStringBuilder();
+
+                        wasPb(saveTime, db, 1);
+
+                        if (wasPb(ao5, db, 5)) {
+                            SpannableString s = new SpannableString("Ao5: " + ao5 + "\n");
+                            s.setSpan(new UnderlineSpan(), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                            s.setSpan(new StyleSpan(Typeface.BOLD), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                            builder.append(s);
+                        } else {
+                            builder.append("Ao5: " + ao5 + "\n");
+                        }
+
+                        if (wasPb(ao12, db, 12)) {
+                            SpannableString s = new SpannableString("Ao12: " + ao12 + "\n");
+                            s.setSpan(new UnderlineSpan(), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                            s.setSpan(new StyleSpan(Typeface.BOLD), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+
+                            builder.append(s);
+                        } else {
+                            builder.append("Ao12: " + ao12 + "\n");
+                        }
+
+                        if (wasPb(ao50, db, 50)) {
+                            SpannableString s = new SpannableString("Ao50: " + ao50 + "\n");
+                            s.setSpan(new UnderlineSpan(), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                            s.setSpan(new StyleSpan(Typeface.BOLD), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                            builder.append(s);
+                        } else {
+                            builder.append("Ao50: " + ao50 + "\n");
+                        }
+
+                        if (wasPb(ao100, db, 100)) {
+                            SpannableString s = new SpannableString("Ao100: " + ao100);
+                            s.setSpan(new UnderlineSpan(), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                            s.setSpan(new StyleSpan(Typeface.BOLD), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                            builder.append(s);
+                        } else {
+                            builder.append("Ao100: " + ao100);
+                        }
+
+                        averages.setText(builder);
+
                     }, 100);
                 }
             }
@@ -606,14 +727,59 @@ public class TimerFrag extends Fragment {
 
                 db.updateSolveTime(0, 1, saveTime, 0);
                 new Handler().postDelayed(() -> {
-                    averages.setText("Ao5: " + db.getAverageOfNum(5, false) + "\n" +
-                            "Ao12: " + db.getAverageOfNum(12, false) + "\n" +
-                            "Ao50: " + db.getAverageOfNum(50, false) + "\n" +
-                            "Ao100: " + db.getAverageOfNum(100, false));
+                    String ao5 = db.getAverageOfNum(5, false);
+                    String ao12 = db.getAverageOfNum(12, false);
+                    String ao50 = db.getAverageOfNum(50, false);
+                    String ao100 = db.getAverageOfNum(100, false);
+
                     stats.setText("Mean: " + db.getAverageOfNum(-1, true) + "\n" +
                             "Mo3: " + db.getAverageOfNum(3, true) + "\n" +
                             "Best: " + db.getBestTime() +"\n" +
                             "Count: " + db.getSolvesCount());
+
+                    SpannableStringBuilder builder = new SpannableStringBuilder();
+
+                    wasPb(saveTime, db, 1);
+
+                    if (wasPb(ao5, db, 5)) {
+                        SpannableString s = new SpannableString("Ao5: " + ao5 + "\n");
+                        s.setSpan(new UnderlineSpan(), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                        s.setSpan(new StyleSpan(Typeface.BOLD), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                        builder.append(s);
+                    } else {
+                        builder.append("Ao5: " + ao5 + "\n");
+                    }
+
+                    if (wasPb(ao12, db, 12)) {
+                        SpannableString s = new SpannableString("Ao12: " + ao12 + "\n");
+                        s.setSpan(new UnderlineSpan(), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                        s.setSpan(new StyleSpan(Typeface.BOLD), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+
+                        builder.append(s);
+                    } else {
+                        builder.append("Ao12: " + ao12 + "\n");
+                    }
+
+                    if (wasPb(ao50, db, 50)) {
+                        SpannableString s = new SpannableString("Ao50: " + ao50 + "\n");
+                        s.setSpan(new UnderlineSpan(), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                        s.setSpan(new StyleSpan(Typeface.BOLD), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                        builder.append(s);
+                    } else {
+                        builder.append("Ao50: " + ao50 + "\n");
+                    }
+
+                    if (wasPb(ao100, db, 100)) {
+                        SpannableString s = new SpannableString("Ao100: " + ao100);
+                        s.setSpan(new UnderlineSpan(), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                        s.setSpan(new StyleSpan(Typeface.BOLD), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                        builder.append(s);
+                    } else {
+                        builder.append("Ao100: " + ao100);
+                    }
+
+                    averages.setText(builder);
+
                 }, 100);
             }
         });
@@ -658,14 +824,59 @@ public class TimerFrag extends Fragment {
                         hideAll(true);
 
                         new Handler().postDelayed(() -> {
-                            averages.setText("Ao5: " + db.getAverageOfNum(5, false) + "\n" +
-                                    "Ao12: " + db.getAverageOfNum(12, false) + "\n" +
-                                    "Ao50: " + db.getAverageOfNum(50, false) + "\n" +
-                                    "Ao100: " + db.getAverageOfNum(100, false));
+                            String ao5 = db.getAverageOfNum(5, false);
+                            String ao12 = db.getAverageOfNum(12, false);
+                            String ao50 = db.getAverageOfNum(50, false);
+                            String ao100 = db.getAverageOfNum(100, false);
+
                             stats.setText("Mean: " + db.getAverageOfNum(-1, true) + "\n" +
                                     "Mo3: " + db.getAverageOfNum(3, true) + "\n" +
                                     "Best: " + db.getBestTime() +"\n" +
                                     "Count: " + db.getSolvesCount());
+
+                            SpannableStringBuilder builder = new SpannableStringBuilder();
+
+                            wasPb(saveTime, db, 1);
+
+                            if (wasPb(ao5, db, 5)) {
+                                SpannableString s = new SpannableString("Ao5: " + ao5 + "\n");
+                                s.setSpan(new UnderlineSpan(), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                                s.setSpan(new StyleSpan(Typeface.BOLD), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                                builder.append(s);
+                            } else {
+                                builder.append("Ao5: " + ao5 + "\n");
+                            }
+
+                            if (wasPb(ao12, db, 12)) {
+                                SpannableString s = new SpannableString("Ao12: " + ao12 + "\n");
+                                s.setSpan(new UnderlineSpan(), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                                s.setSpan(new StyleSpan(Typeface.BOLD), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+
+                                builder.append(s);
+                            } else {
+                                builder.append("Ao12: " + ao12 + "\n");
+                            }
+
+                            if (wasPb(ao50, db, 50)) {
+                                SpannableString s = new SpannableString("Ao50: " + ao50 + "\n");
+                                s.setSpan(new UnderlineSpan(), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                                s.setSpan(new StyleSpan(Typeface.BOLD), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                                builder.append(s);
+                            } else {
+                                builder.append("Ao50: " + ao50 + "\n");
+                            }
+
+                            if (wasPb(ao100, db, 100)) {
+                                SpannableString s = new SpannableString("Ao100: " + ao100);
+                                s.setSpan(new UnderlineSpan(), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                                s.setSpan(new StyleSpan(Typeface.BOLD), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                                builder.append(s);
+                            } else {
+                                builder.append("Ao100: " + ao100);
+                            }
+
+                            averages.setText(builder);
+
                         }, 100);
 
                         dialog.dismiss();
@@ -693,14 +904,59 @@ public class TimerFrag extends Fragment {
 
                 db.updateSolveTime(0, 0, saveTime, 0);
                 new Handler().postDelayed(() -> {
-                    averages.setText("Ao5: " + db.getAverageOfNum(5, false) + "\n" +
-                            "Ao12: " + db.getAverageOfNum(12, false) + "\n" +
-                            "Ao50: " + db.getAverageOfNum(50, false) + "\n" +
-                            "Ao100: " + db.getAverageOfNum(100, false));
+                    String ao5 = db.getAverageOfNum(5, false);
+                    String ao12 = db.getAverageOfNum(12, false);
+                    String ao50 = db.getAverageOfNum(50, false);
+                    String ao100 = db.getAverageOfNum(100, false);
+
                     stats.setText("Mean: " + db.getAverageOfNum(-1, true) + "\n" +
                             "Mo3: " + db.getAverageOfNum(3, true) + "\n" +
                             "Best: " + db.getBestTime() +"\n" +
                             "Count: " + db.getSolvesCount());
+
+                    SpannableStringBuilder builder = new SpannableStringBuilder();
+
+                    wasPb(saveTime, db, 1);
+
+                    if (wasPb(ao5, db, 5)) {
+                        SpannableString s = new SpannableString("Ao5: " + ao5 + "\n");
+                        s.setSpan(new UnderlineSpan(), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                        s.setSpan(new StyleSpan(Typeface.BOLD), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                        builder.append(s);
+                    } else {
+                        builder.append("Ao5: " + ao5 + "\n");
+                    }
+
+                    if (wasPb(ao12, db, 12)) {
+                        SpannableString s = new SpannableString("Ao12: " + ao12 + "\n");
+                        s.setSpan(new UnderlineSpan(), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                        s.setSpan(new StyleSpan(Typeface.BOLD), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+
+                        builder.append(s);
+                    } else {
+                        builder.append("Ao12: " + ao12 + "\n");
+                    }
+
+                    if (wasPb(ao50, db, 50)) {
+                        SpannableString s = new SpannableString("Ao50: " + ao50 + "\n");
+                        s.setSpan(new UnderlineSpan(), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                        s.setSpan(new StyleSpan(Typeface.BOLD), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                        builder.append(s);
+                    } else {
+                        builder.append("Ao50: " + ao50 + "\n");
+                    }
+
+                    if (wasPb(ao100, db, 100)) {
+                        SpannableString s = new SpannableString("Ao100: " + ao100);
+                        s.setSpan(new UnderlineSpan(), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                        s.setSpan(new StyleSpan(Typeface.BOLD), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                        builder.append(s);
+                    } else {
+                        builder.append("Ao100: " + ao100);
+                    }
+
+                    averages.setText(builder);
+
                 }, 100);
             }
         });
@@ -811,18 +1067,79 @@ public class TimerFrag extends Fragment {
                                 createLayout(scrambler);
                             },100);
                             dialog.dismiss();
+
+                            if(pbAvg.getVisibility() == View.VISIBLE) {
+                                pbAvg.setVisibility(View.INVISIBLE);
+                            }
+
+                            if(pbSingle.getVisibility() == View.VISIBLE) {
+                                pbSingle.setVisibility(View.INVISIBLE);
+                            }
+
                             db.addSolve(currentScr, saveTime, isDnf[0], isPlus[0], getContext());
+                            if(pbAvg.getVisibility() == View.VISIBLE) {
+                                pbAvg.setVisibility(View.INVISIBLE);
+                            }
+
+                            if(pbSingle.getVisibility() == View.VISIBLE) {
+                                pbSingle.setVisibility(View.INVISIBLE);
+                            }
                             viewModel.setDeletedLast(false);
 
                             new Handler().postDelayed(() -> {
-                                averages.setText("Ao5: " + db.getAverageOfNum(5, false) + "\n" +
-                                        "Ao12: " + db.getAverageOfNum(12, false) + "\n" +
-                                        "Ao50: " + db.getAverageOfNum(50, false) + "\n" +
-                                        "Ao100: " + db.getAverageOfNum(100, false));
+                                String ao5 = db.getAverageOfNum(5, false);
+                                String ao12 = db.getAverageOfNum(12, false);
+                                String ao50 = db.getAverageOfNum(50, false);
+                                String ao100 = db.getAverageOfNum(100, false);
+
                                 stats.setText("Mean: " + db.getAverageOfNum(-1, true) + "\n" +
                                         "Mo3: " + db.getAverageOfNum(3, true) + "\n" +
                                         "Best: " + db.getBestTime() +"\n" +
                                         "Count: " + db.getSolvesCount());
+
+                                SpannableStringBuilder builder = new SpannableStringBuilder();
+
+                                wasPb(saveTime, db, 1);
+
+                                if (wasPb(ao5, db, 5)) {
+                                    SpannableString s = new SpannableString("Ao5: " + ao5 + "\n");
+                                    s.setSpan(new UnderlineSpan(), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                                    s.setSpan(new StyleSpan(Typeface.BOLD), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                                    builder.append(s);
+                                } else {
+                                    builder.append("Ao5: " + ao5 + "\n");
+                                }
+
+                                if (wasPb(ao12, db, 12)) {
+                                    SpannableString s = new SpannableString("Ao12: " + ao12 + "\n");
+                                    s.setSpan(new UnderlineSpan(), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                                    s.setSpan(new StyleSpan(Typeface.BOLD), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+
+                                    builder.append(s);
+                                } else {
+                                    builder.append("Ao12: " + ao12 + "\n");
+                                }
+
+                                if (wasPb(ao50, db, 50)) {
+                                    SpannableString s = new SpannableString("Ao50: " + ao50 + "\n");
+                                    s.setSpan(new UnderlineSpan(), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                                    s.setSpan(new StyleSpan(Typeface.BOLD), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                                    builder.append(s);
+                                } else {
+                                    builder.append("Ao50: " + ao50 + "\n");
+                                }
+
+                                if (wasPb(ao100, db, 100)) {
+                                    SpannableString s = new SpannableString("Ao100: " + ao100);
+                                    s.setSpan(new UnderlineSpan(), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                                    s.setSpan(new StyleSpan(Typeface.BOLD), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                                    builder.append(s);
+                                } else {
+                                    builder.append("Ao100: " + ao100);
+                                }
+
+                                averages.setText(builder);
+
                             }, 100);
                         }
                     }
@@ -1218,7 +1535,7 @@ public class TimerFrag extends Fragment {
     public boolean wasPb(String avg, DBHandler db, int howMuch) {
         if(howMuch == 1) {
             if (avg.equals(db.getBestTime())) {
-                pbSingle.setText("Congratulations! This is a new PB single!");
+                pbSingle.setText("Congratulations, This is a new PB single!");
                 pbSingle.setVisibility(View.VISIBLE);
                 return true;
             }
