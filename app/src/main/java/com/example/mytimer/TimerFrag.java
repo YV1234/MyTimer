@@ -26,6 +26,7 @@ import android.widget.GridLayout;
 import android.widget.ImageButton;
 import android.widget.TextView;
 import android.view.WindowManager;
+import android.widget.Toast;
 
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
@@ -43,6 +44,8 @@ public class TimerFrag extends Fragment {
     private TextView inspectionButton;
     private TextView averages;
     private TextView stats;
+    private TextView pbAvg;
+    private TextView pbSingle;
     private ImageButton add;
     private ImageButton next;
     private ImageButton last;
@@ -98,6 +101,8 @@ public class TimerFrag extends Fragment {
         cubeLayout = view.findViewById(R.id.cubeLayout);
         averages = view.findViewById(R.id.averages);
         stats = view.findViewById(R.id.stats);
+        pbAvg = view.findViewById(R.id.pbAvg);
+        pbSingle = view.findViewById(R.id.pbSingleAlert);
         button.setText(currentT);
         viewModel = new ViewModelProvider(requireActivity()).get(SharedViewModel.class);
         DBHandler db = new DBHandler(getContext());
@@ -389,6 +394,16 @@ public class TimerFrag extends Fragment {
                     add.performClick();
                     return;
                 }
+
+                if(pbAvg.getVisibility() == View.VISIBLE) {
+                    pbAvg.setVisibility(View.INVISIBLE);
+                }
+
+                if(pbSingle.getVisibility() == View.VISIBLE) {
+                    pbSingle.setVisibility(View.INVISIBLE);
+                }
+
+
                 disableNavigationButton(navigation);
                 running[0] = !running[0];
                 if(running[0]) {
@@ -442,15 +457,35 @@ public class TimerFrag extends Fragment {
 
 
                     new Handler().postDelayed(() -> {
-                        averages.setText("Ao5: " + db.getAverageOfNum(5, false) + "\n" +
-                                "Ao12: " + db.getAverageOfNum(12, false) + "\n" +
-                                "Ao50: " + db.getAverageOfNum(50, false) + "\n" +
-                                "Ao100: " + db.getAverageOfNum(100, false));
+                        String ao5 = db.getAverageOfNum(5, false);
+                        String ao12 = db.getAverageOfNum(12, false);
+                        String ao50 = db.getAverageOfNum(50, false);
+                        String ao100 = db.getAverageOfNum(100, false);
+
+                        averages.setText("Ao5: " + ao5 + "\n" +
+                                "Ao12: " + ao12 + "\n" +
+                                "Ao50: " + ao50 + "\n" +
+                                "Ao100: " + ao100);
                         stats.setText("Mean: " + db.getAverageOfNum(-1, true) + "\n" +
                                 "Mo3: " + db.getAverageOfNum(3, true) + "\n" +
                                 "Best: " + db.getBestTime() +"\n" +
                                 "Count: " + db.getSolvesCount());
+                        boolean toAlert = prefs.getBoolean("pbAlert", true);
+
+                        if(toAlert) {
+                            wasPb(saveTime, db, 1);
+
+                            if(!wasPb(ao5, db, 5)) {
+                                if(!wasPb(ao12, db, 12)) {
+                                    if(!wasPb(ao50, db, 50)) {
+                                        wasPb(ao100, db, 100);
+                                    }
+                                }
+                            }
+                        }
                     }, 100);
+
+
 
                 }
 
@@ -461,6 +496,14 @@ public class TimerFrag extends Fragment {
             @Override
             public void onClick(View v) {
                 if(!isInspecting) {
+                    if(pbAvg.getVisibility() == View.VISIBLE) {
+                        pbAvg.setVisibility(View.INVISIBLE);
+                    }
+
+                    if(pbSingle.getVisibility() == View.VISIBLE) {
+                        pbSingle.setVisibility(View.VISIBLE);
+                    }
+
                     inspectWatch.start(true);
                     isInspecting = true;
                     inspectionButton.setVisibility(View.INVISIBLE);
@@ -770,6 +813,7 @@ public class TimerFrag extends Fragment {
                             dialog.dismiss();
                             db.addSolve(currentScr, saveTime, isDnf[0], isPlus[0], getContext());
                             viewModel.setDeletedLast(false);
+
                             new Handler().postDelayed(() -> {
                                 averages.setText("Ao5: " + db.getAverageOfNum(5, false) + "\n" +
                                         "Ao12: " + db.getAverageOfNum(12, false) + "\n" +
@@ -1169,4 +1213,69 @@ public class TimerFrag extends Fragment {
 
         }
     }
+
+    @SuppressLint("SetTextI18n")
+    public boolean wasPb(String avg, DBHandler db, int howMuch) {
+        if(howMuch == 1) {
+            if (avg.equals(db.getBestTime())) {
+                pbSingle.setText("Congratulations! This is a new PB single!");
+                pbSingle.setVisibility(View.VISIBLE);
+                return true;
+            }
+        }
+
+
+        boolean mean = false;
+        if(avg.equals(db.getPbAvgOfNum(mean, howMuch)) && !avg.equals("DNF")) {
+            pbAvg.setVisibility(View.VISIBLE);
+            return true;
+        }
+
+        return false;
+    }
+
+//    public String wasPb(String avg, DBHandler db, int howMuch) {
+//        String result;
+//        String msg = "Congratulations!\n You've just beaten your personal best with a time of " + avg + "!";
+//
+//        if(howMuch == 1){
+//            result = db.getBestTime();
+//        } else if (howMuch == 3) {
+//            result = db.getPbAvgOfNum(true,3);
+//        } else {
+//            result = db.getPbAvgOfNum(false, howMuch);
+//        }
+//
+//
+//        if(result.equals("DNF")) {
+//            if(!avg.equals("DNF")) {
+//                pbAvg.setVisibility(View.VISIBLE);
+//            }
+//
+//            return avg;
+//        }
+//
+//        if(result.contains(":") && !avg.contains(":")) {
+//            pbAvg.setVisibility(View.VISIBLE);
+//            return avg;
+//        } else if (result.contains(":") && avg.contains(":")) {
+//            result = result.replace(":.", "");
+//            String average = avg.replace(":.", "");
+//
+//            if(Integer.parseInt(result) > Integer.parseInt(average)) {
+//                pbAvg.setVisibility(View.VISIBLE);
+//            }
+//
+//        } else if (!result.contains(":") && !avg.contains(":")) {
+//            float res = Float.parseFloat(result);
+//            float average = Float.parseFloat(avg);
+//
+//            if(average < res) {
+//                pbAvg.setVisibility(View.VISIBLE);
+//            }
+//        }
+//
+//
+//        return avg;
+//    }
 }

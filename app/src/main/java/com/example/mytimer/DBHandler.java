@@ -259,6 +259,8 @@ public class DBHandler extends SQLiteOpenHelper {
             }
 
             currentTime = (Integer.valueOf(minutes))*60 + Float.parseFloat(rest);
+            best = currentTime;
+
             while (cursor.moveToNext()) {
                 minutes = "";
                 rest = "";
