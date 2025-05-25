@@ -1203,7 +1203,7 @@ public class TimerFrag extends Fragment {
 
         SpannableStringBuilder builder = new SpannableStringBuilder();
 
-        if(alertPb && db.getSolvesCount() != 0) wasPb(db.getLastTime(), db, 1, pbAvgVis);
+        if(alertPb && db.getSolvesCount() != 0 && button.getText() != "0.00") wasPb(db.getLastTime(), db, 1, pbAvgVis);
 
         if (alertPb && wasPb(ao5, db, 5, pbAvgVis)) {
             SpannableString s = new SpannableString("Ao5: " + ao5 + "\n");
