@@ -609,10 +609,12 @@ public class TimerFrag extends Fragment {
                         viewModel.setLastTime("0.00");
                         currentT = "0.00";
                         saveTime = "0.00";
+
                         hideAll(true);
 
                         new Handler().postDelayed(() -> {
                             fixAverages(db);
+                            pbSingle.setVisibility(View.INVISIBLE);
                         }, 100);
 
                         dialog.dismiss();
