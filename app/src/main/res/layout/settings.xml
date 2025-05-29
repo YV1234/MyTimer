@@ -122,7 +122,7 @@
         android:id="@+id/titleSize"
         android:layout_width="match_parent"
         android:layout_height="73dp"
-        android:background="@drawable/borderforsettings"
+        android:background="@drawable/borderforsettingstwo"
         android:fontFamily="sans-serif-condensed-medium"
         android:gravity="center_horizontal"
         android:padding="15dp"

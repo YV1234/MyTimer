@@ -74,10 +74,9 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
         this.backupSolves = new ArrayList<>(solves);
         this.frameDelete = frameDelete;
         this.moreO = moreO;
-
-        abortDelete = frameDelete.findViewById(R.id.abortDelete);
-        deleteAll = frameDelete.findViewById(R.id.deleteAll);
-        howMany = frameDelete.findViewById(R.id.howMany);
+        this.abortDelete = frameDelete.findViewById(R.id.abortDelete);
+        this.deleteAll = frameDelete.findViewById(R.id.deleteAll);
+        this.howMany = frameDelete.findViewById(R.id.howMany);
 
 
         abortDelete.setOnClickListener(new View.OnClickListener() {
@@ -208,7 +207,7 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
                             });
 
                         } else {
-                            if(solves.size() == 0) return false;
+                            if(solves.isEmpty()) return false;
 
                             selectedSolves.clear();
                             selectedSolves.addAll(solves);
@@ -247,6 +246,7 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
             plusImage = itemView.findViewById(R.id.plus2item);
             commentImage = itemView.findViewById(R.id.commentIcon);
             itemLay = itemView.findViewById(R.id.itemFrame);
+
         }
     }
 
@@ -267,13 +267,8 @@ public class TimeAdapter extends RecyclerView.Adapter<TimeAdapter.TimeViewHolder
         int isDnf = solves.get(position).getDnf();
         int isPlus = solves.get(position).getPlus();
         final boolean[] longClicked = {false};
-//        boolean show = solves.get(position).getShow();
-//
-//        if(!show) {
-//            holder.itemView.setVisibility(View.GONE);
-//        } else {
-//            holder.itemView.setVisibility(View.VISIBLE);
-//        }
+
+        
         if(isPlus == 1) {
             holder.plusImage.setVisibility(View.VISIBLE);
         } else {

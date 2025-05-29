@@ -15,6 +15,10 @@ public class Scramble {
     char[] faceF2;
     char[] faceF3;
 
+
+    public Scramble() {
+
+    }
     public void setScrambleListener(ScrambleListener scrambleListener) {
         this.scrambleListener = scrambleListener;
     }
@@ -189,9 +193,5 @@ public class Scramble {
         faceR1[3] = faceF2[1];
         faceR2[3] = faceF1[1];
         faceR3[2] = faceF3[2];
-    }
-
-    public void checkScram(String scramble) {
-        //Update later
     }
 }

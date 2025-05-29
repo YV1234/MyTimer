@@ -1,11 +1,14 @@
-<menu xmlns:android="http://schemas.android.com/apk/res/android">
+<menu xmlns:tools="http://schemas.android.com/tools"
+    xmlns:android="http://schemas.android.com/apk/res/android">
     <item
         android:id="@+id/allItem"
         android:title="Select All"
-        android:icon="@drawable/baseline_select_all_24" />
+        android:icon="@drawable/baseline_select_all_24"
+        tools:ignore="HardcodedText" />
     <item
         android:id="@+id/removeSItem"
         android:icon="@drawable/baseline_delete_outline_24"
-        android:title="Remove Session"/>
+        android:title="Remove Session"
+        tools:ignore="HardcodedText" />
 </menu>
 

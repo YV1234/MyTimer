@@ -1249,49 +1249,4 @@ public class TimerFrag extends Fragment {
 
         averages.setText(builder);
     }
-
-//    public String wasPb(String avg, DBHandler db, int howMuch) {
-//        String result;
-//        String msg = "Congratulations!\n You've just beaten your personal best with a time of " + avg + "!";
-//
-//        if(howMuch == 1){
-//            result = db.getBestTime();
-//        } else if (howMuch == 3) {
-//            result = db.getPbAvgOfNum(true,3);
-//        } else {
-//            result = db.getPbAvgOfNum(false, howMuch);
-//        }
-//
-//
-//        if(result.equals("DNF")) {
-//            if(!avg.equals("DNF")) {
-//                pbAvg.setVisibility(View.VISIBLE);
-//            }
-//
-//            return avg;
-//        }
-//
-//        if(result.contains(":") && !avg.contains(":")) {
-//            pbAvg.setVisibility(View.VISIBLE);
-//            return avg;
-//        } else if (result.contains(":") && avg.contains(":")) {
-//            result = result.replace(":.", "");
-//            String average = avg.replace(":.", "");
-//
-//            if(Integer.parseInt(result) > Integer.parseInt(average)) {
-//                pbAvg.setVisibility(View.VISIBLE);
-//            }
-//
-//        } else if (!result.contains(":") && !avg.contains(":")) {
-//            float res = Float.parseFloat(result);
-//            float average = Float.parseFloat(avg);
-//
-//            if(average < res) {
-//                pbAvg.setVisibility(View.VISIBLE);
-//            }
-//        }
-//
-//
-//        return avg;
-//    }
 }
